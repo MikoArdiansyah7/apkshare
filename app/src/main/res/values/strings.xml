@@ -116,4 +116,10 @@
     <string name="msg_wifi_start_failed">Gagal memulai server Wi-Fi: %1$s</string>
     <string name="share_title_single">Bagikan %1$s</string>
     <string name="share_title_multiple">Bagikan %1$d APK</string>
+    <string name="badge_signed">SIGNED (%1$s)</string>
+    <string name="badge_unsigned">UNSIGNED</string>
+    <string name="unsigned_apk_warning">APK belum ditandatangani (tidak ada signature), sehingga gagal diinstal di Android. Ketuk Sign APK untuk memperbaikinya.</string>
+    <string name="action_sign_apk">Sign APK (Fix Install)</string>
+    <string name="msg_apk_signed">%1$s berhasil ditandatangani dan siap diinstal</string>
+    <string name="msg_sign_failed">Gagal menandatangani APK: %1$s</string>
 </resources>

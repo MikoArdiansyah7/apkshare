@@ -413,6 +413,7 @@ fun KirimApkApp(
                                     onShareSavedApk = viewModel::shareSavedApk,
                                     onWifiShareSavedApk = viewModel::startWifiShareForSavedApk,
                                     onExportSavedApk = viewModel::saveExistingApkToDownloads,
+                                    onSignSavedApk = viewModel::signSavedApk,
                                     onDeleteSavedApk = viewModel::deleteSavedApk,
                                     modifier = contentModifier
                                 )

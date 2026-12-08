@@ -23,9 +23,11 @@ A lightweight, ad-free Android app for extracting and sharing `.apk` files from 
    - **Multi-select mode** (long-press) to share or transfer multiple APKs at once.
    - **Split APK support** (full `.apks` bundle or direct `base.apk` sharing).
 
-2. **APK File Library & Local Import**
+2. **APK File Library, Local Import & APK Signer (v1/v2/v3)**
    - Import existing `.apk` files from device storage via the *Storage Access Framework* (no broad storage permissions required).
-   - Export extracted APKs directly to Downloads or any user-selected folder.
+   - Automatically verifies APK signature status (`SIGNED v1/v2/v3` vs `UNSIGNED`).
+   - Built-in **Sign APK (Fix Install)** using a locally generated RSA-2048 certificate so unsigned APKs can be installed on Android.
+   - Export extracted or newly signed APKs directly to Downloads or any user-selected folder.
 
 3. **Fast Wi-Fi / Hotspot Transfer (No Receiver App Needed)**
    - Runs a lightweight local HTTP server directly from your phone on the same Wi-Fi or Hotspot network.
@@ -48,6 +50,7 @@ A lightweight, ad-free Android app for extracting and sharing `.apk` files from 
 - **UI Framework:** Jetpack Compose + Material Design 3
 - **Architecture:** MVVM (`AndroidViewModel`, `StateFlow`, `SharedFlow`, Kotlin Coroutines)
 - **Local Transfer:** `java.net.ServerSocket` (local HTTP/1.1) + `FileProvider`
+- **APK Verification & Signing:** Android `apksig` (`v1/v2/v3`) + BouncyCastle (`bcpkix`)
 - **QR Code:** ZXing Core (`com.google.zxing:core`)
 - **Typography:** Space Grotesk, Plus Jakarta Sans, JetBrains Mono (bundled locally in `res/font/`)
 
@@ -64,7 +67,8 @@ app/src/main/
 └── java/com/example/
     ├── MainActivity.kt              # Entry point, Locale provider, adaptive nav, Share Sheet & SAF
     ├── data/
-    │   └── ApkRepository.kt         # PackageManager reader, .apk/.apks extractor, FileProvider
+    │   ├── ApkRepository.kt         # PackageManager reader, .apk/.apks extractor, FileProvider
+    │   └── ApkSignatureHelper.kt    # Local v1/v2/v3 APK signature verifier and signer
     ├── model/
     │   └── ApkModels.kt             # App models, AppLanguage, saved files, & Wi-Fi state
     ├── transfer/

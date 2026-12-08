@@ -22,8 +22,11 @@ import androidx.compose.material.icons.rounded.Download
 import androidx.compose.material.icons.rounded.FolderOpen
 import androidx.compose.material.icons.rounded.FolderZip
 import androidx.compose.material.icons.rounded.Share
+import androidx.compose.material.icons.rounded.VerifiedUser
+import androidx.compose.material.icons.rounded.WarningAmber
 import androidx.compose.material.icons.rounded.WifiTethering
 import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.FilledTonalIconButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -43,6 +46,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.example.R
+import com.example.model.ApkSignatureStatus
 import com.example.model.SavedApkFile
 import com.example.ui.components.LiquidGlassPanel
 import com.example.ui.theme.MonoCodeStyle
@@ -56,6 +60,7 @@ fun SavedFilesTabScreen(
     onShareSavedApk: (SavedApkFile) -> Unit,
     onWifiShareSavedApk: (SavedApkFile) -> Unit,
     onExportSavedApk: (SavedApkFile) -> Unit,
+    onSignSavedApk: (SavedApkFile) -> Unit,
     onDeleteSavedApk: (SavedApkFile) -> Unit,
     modifier: Modifier = Modifier
 ) {
@@ -144,6 +149,7 @@ fun SavedFilesTabScreen(
                         onShare = { onShareSavedApk(item) },
                         onWifiShare = { onWifiShareSavedApk(item) },
                         onExport = { onExportSavedApk(item) },
+                        onSign = { onSignSavedApk(item) },
                         onDelete = { onDeleteSavedApk(item) }
                     )
                 }
@@ -158,11 +164,14 @@ private fun SavedApkCard(
     onShare: () -> Unit,
     onWifiShare: () -> Unit,
     onExport: () -> Unit,
+    onSign: () -> Unit,
     onDelete: () -> Unit
 ) {
+    val isUnsigned = item.signatureStatus == ApkSignatureStatus.UNSIGNED
+
     LiquidGlassPanel(
         shape = RoundedCornerShape(18.dp),
-        tintColor = Color(0x4F0C1219),
+        tintColor = if (isUnsigned) Color(0x5E26140F) else Color(0x4F0C1219),
         modifier = Modifier
             .fillMaxWidth()
             .testTag("saved_apk_card_${item.fileName}")
@@ -174,12 +183,16 @@ private fun SavedApkCard(
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Surface(
                     shape = RoundedCornerShape(14.dp),
-                    color = Color(0x554BE0B0),
+                    color = if (isUnsigned) Color(0x66FF9E80) else Color(0x554BE0B0),
                     modifier = Modifier.size(46.dp)
                 ) {
                     Box(contentAlignment = Alignment.Center) {
                         Icon(
-                            imageVector = if (item.isBundle) Icons.Rounded.FolderZip else Icons.Rounded.Android,
+                            imageVector = when {
+                                isUnsigned -> Icons.Rounded.WarningAmber
+                                item.isBundle -> Icons.Rounded.FolderZip
+                                else -> Icons.Rounded.Android
+                            },
                             contentDescription = item.displayName,
                             tint = Color.White
                         )
@@ -187,12 +200,47 @@ private fun SavedApkCard(
                 }
                 Spacer(modifier = Modifier.width(12.dp))
                 Column(modifier = Modifier.weight(1f)) {
-                    Text(
-                        text = item.displayName,
-                        style = MaterialTheme.typography.titleMedium,
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis
-                    )
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(6.dp)
+                    ) {
+                        Text(
+                            text = item.displayName,
+                            style = MaterialTheme.typography.titleMedium,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis,
+                            modifier = Modifier.weight(1f, fill = false)
+                        )
+                        when (item.signatureStatus) {
+                            ApkSignatureStatus.SIGNED -> {
+                                Surface(
+                                    color = Color(0x554BE0B0),
+                                    shape = RoundedCornerShape(6.dp)
+                                ) {
+                                    Text(
+                                        text = stringResource(R.string.badge_signed, item.signatureScheme),
+                                        style = MaterialTheme.typography.labelSmall,
+                                        color = Color(0xFFD8FFF0),
+                                        modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp)
+                                    )
+                                }
+                            }
+                            ApkSignatureStatus.UNSIGNED -> {
+                                Surface(
+                                    color = MaterialTheme.colorScheme.tertiaryContainer,
+                                    shape = RoundedCornerShape(6.dp)
+                                ) {
+                                    Text(
+                                        text = stringResource(R.string.badge_unsigned),
+                                        style = MaterialTheme.typography.labelSmall,
+                                        color = MaterialTheme.colorScheme.onTertiaryContainer,
+                                        modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp)
+                                    )
+                                }
+                            }
+                            else -> Unit
+                        }
+                    }
                     Text(
                         text = item.packageName,
                         style = MonoCodeStyle,
@@ -217,6 +265,45 @@ private fun SavedApkCard(
                         contentDescription = stringResource(R.string.cd_delete_file, item.fileName),
                         tint = MaterialTheme.colorScheme.error
                     )
+                }
+            }
+
+            if (isUnsigned) {
+                Surface(
+                    color = MaterialTheme.colorScheme.tertiaryContainer,
+                    shape = RoundedCornerShape(12.dp),
+                    modifier = Modifier.fillMaxWidth()
+                ) {
+                    Column(
+                        modifier = Modifier.padding(12.dp),
+                        verticalArrangement = Arrangement.spacedBy(8.dp)
+                    ) {
+                        Text(
+                            text = stringResource(R.string.unsigned_apk_warning),
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onTertiaryContainer
+                        )
+                        Button(
+                            onClick = onSign,
+                            colors = ButtonDefaults.buttonColors(
+                                containerColor = MaterialTheme.colorScheme.tertiary,
+                                contentColor = MaterialTheme.colorScheme.onTertiary
+                            ),
+                            shape = RoundedCornerShape(10.dp),
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .height(44.dp)
+                                .testTag("sign_saved_apk_${item.fileName}")
+                        ) {
+                            Icon(
+                                imageVector = Icons.Rounded.VerifiedUser,
+                                contentDescription = stringResource(R.string.action_sign_apk),
+                                modifier = Modifier.size(18.dp)
+                            )
+                            Spacer(modifier = Modifier.width(6.dp))
+                            Text(stringResource(R.string.action_sign_apk))
+                        }
+                    }
                 }
             }
 

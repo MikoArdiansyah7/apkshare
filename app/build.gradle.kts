@@ -63,6 +63,19 @@ android {
     compose = true
     buildConfig = true
   }
+  packaging {
+    resources {
+      excludes += setOf(
+        "META-INF/versions/9/OSGI-INF/MANIFEST.MF",
+        "META-INF/BCKEY.DSA",
+        "META-INF/BCKEY.SF",
+        "META-INF/BC1024KE.DSA",
+        "META-INF/BC1024KE.SF",
+        "META-INF/BC2048KE.DSA",
+        "META-INF/BC2048KE.SF"
+      )
+    }
+  }
   testOptions { unitTests { isIncludeAndroidResources = true } }
   dependenciesInfo {
     includeInApk = false
@@ -127,6 +140,8 @@ dependencies {
   // implementation(libs.play.services.location)
   // implementation(libs.retrofit)
   implementation(libs.zxing.core)
+  implementation(libs.android.apksig)
+  implementation(libs.bouncycastle.bcpkix)
   testImplementation(libs.androidx.compose.ui.test.junit4)
   testImplementation(libs.androidx.core)
   testImplementation(libs.androidx.junit)

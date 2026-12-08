@@ -26,6 +26,7 @@ class ApkRepository(private val context: Context) {
 
     private val pm: PackageManager = context.packageManager
     private val iconCache = ConcurrentHashMap<String, Drawable>()
+    private val signatureHelper = ApkSignatureHelper(context)
 
     private val shareCacheDir: File
         get() = File(context.cacheDir, "shared_apks").apply { mkdirs() }
@@ -184,6 +185,20 @@ class ApkRepository(private val context: Context) {
         File(item.filePath).delete()
     }
 
+    suspend fun signSavedApk(item: SavedApkFile): SavedApkFile = withContext(Dispatchers.IO) {
+        val source = File(item.filePath)
+        require(source.exists()) { "File APK tidak ditemukan" }
+        val base = source.nameWithoutExtension.removeSuffix("_signed")
+        val target = File(savedApksDir, "${base}_signed.apk")
+        signatureHelper.signApk(source, target)
+        buildSavedApkModel(
+            file = target,
+            fallbackName = item.displayName,
+            fallbackPkg = item.packageName,
+            fallbackVersion = item.versionName
+        )
+    }
+
     suspend fun copyFileToUri(source: File, targetUri: Uri) = withContext(Dispatchers.IO) {
         context.contentResolver.openOutputStream(targetUri)?.use { output ->
             FileInputStream(source).use { input ->
@@ -231,6 +246,8 @@ class ApkRepository(private val context: Context) {
             }
         }
 
+        val (sigStatus, sigScheme) = signatureHelper.inspectSignature(file, isBundle)
+
         return SavedApkFile(
             id = file.absolutePath,
             fileName = file.name,
@@ -240,7 +257,9 @@ class ApkRepository(private val context: Context) {
             sizeBytes = file.length(),
             filePath = file.absolutePath,
             createdAt = file.lastModified(),
-            isBundle = isBundle
+            isBundle = isBundle,
+            signatureStatus = sigStatus,
+            signatureScheme = sigScheme
         )
     }
 

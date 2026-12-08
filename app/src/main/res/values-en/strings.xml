@@ -110,4 +110,10 @@
     <string name="msg_wifi_start_failed">Failed to start Wi-Fi server: %1$s</string>
     <string name="share_title_single">Share %1$s</string>
     <string name="share_title_multiple">Share %1$d APKs</string>
+    <string name="badge_signed">SIGNED (%1$s)</string>
+    <string name="badge_unsigned">UNSIGNED</string>
+    <string name="unsigned_apk_warning">This APK has no signature (unsigned) and cannot be installed on Android. Tap Sign APK to fix it.</string>
+    <string name="action_sign_apk">Sign APK (Fix Install)</string>
+    <string name="msg_apk_signed">%1$s signed successfully and ready to install</string>
+    <string name="msg_sign_failed">Failed to sign APK: %1$s</string>
 </resources>

@@ -56,6 +56,13 @@ data class InstalledAppInfo(
         }
 }
 
+enum class ApkSignatureStatus {
+    SIGNED,
+    UNSIGNED,
+    BUNDLE,
+    UNKNOWN
+}
+
 data class SavedApkFile(
     val id: String,
     val fileName: String,
@@ -65,7 +72,9 @@ data class SavedApkFile(
     val sizeBytes: Long,
     val filePath: String,
     val createdAt: Long,
-    val isBundle: Boolean = false
+    val isBundle: Boolean = false,
+    val signatureStatus: ApkSignatureStatus = ApkSignatureStatus.UNKNOWN,
+    val signatureScheme: String = ""
 )
 
 data class WifiSharedItem(

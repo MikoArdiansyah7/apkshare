@@ -23,9 +23,11 @@
    - 長押しによる**複数選択モード**で、複数の APK をまとめて送信可能。
    - **Split APK 対応**（完全な `.apks` バンドルまたは `base.apk` の単体共有）。
 
-2. **APK ファイルライブラリ & ローカルインポート**
+2. **APK ファイルライブラリ・ローカルインポート・APK 署名 (v1/v2/v3)**
    - *Storage Access Framework* 経由で端末内の既存 `.apk` ファイルをインポート（広範なストレージ権限は不要）。
-   - 抽出した APK をダウンロードフォルダや任意の保存先へ直接書き出し可能。
+   - APK の署名状態（`署名済み v1/v2/v3` / `未署名`）を自動検証。
+   - 端末内で生成された RSA-2048 証明書による **APKに署名 (修復)** 機能を搭載し、未署名 APK をインストール可能な状態に修復可能。
+   - 抽出または署名した APK をダウンロードフォルダや任意の保存先へ直接書き出し可能。
 
 3. **Wi-Fi / テザリング高速送信（受信側アプリ不要）**
    - 同じ Wi-Fi またはホットスポット接続上で、端末から直接ローカル HTTP サーバーを起動します。
@@ -48,6 +50,7 @@
 - **UI フレームワーク:** Jetpack Compose + Material Design 3
 - **アーキテクチャ:** MVVM (`AndroidViewModel`, `StateFlow`, `SharedFlow`, Kotlin Coroutines)
 - **ローカル転送:** `java.net.ServerSocket` (ローカル HTTP/1.1) + `FileProvider`
+- **APK 署名検証・署名:** Android `apksig` (`v1/v2/v3`) + BouncyCastle (`bcpkix`)
 - **QR コード生成:** ZXing Core (`com.google.zxing:core`)
 - **タイポグラフィ:** Space Grotesk, Plus Jakarta Sans, JetBrains Mono (`res/font/` にローカル同梱)
 
@@ -64,7 +67,8 @@ app/src/main/
 └── java/com/example/
     ├── MainActivity.kt              # エントリーポイント、Locale プロバイダー、適応ナビ、Share Sheet & SAF
     ├── data/
-    │   └── ApkRepository.kt         # PackageManager 取得、.apk/.apks 抽出、FileProvider
+    │   ├── ApkRepository.kt         # PackageManager 取得、.apk/.apks 抽出、FileProvider
+    │   └── ApkSignatureHelper.kt    # 端末内 v1/v2/v3 APK 署名検証・署名ヘルパー
     ├── model/
     │   └── ApkModels.kt             # アプリモデル、AppLanguage、保存済みファイル、Wi-Fi 状態
     ├── transfer/

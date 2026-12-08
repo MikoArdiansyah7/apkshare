@@ -110,4 +110,10 @@
     <string name="msg_wifi_start_failed">Wi-Fiサーバーの起動に失敗しました: %1$s</string>
     <string name="share_title_single">%1$s を共有</string>
     <string name="share_title_multiple">%1$d個のAPKを共有</string>
+    <string name="badge_signed">署名済み (%1$s)</string>
+    <string name="badge_unsigned">未署名</string>
+    <string name="unsigned_apk_warning">このAPKは未署名のため Android にインストールできません。「APKに署名」をタップして修復してください。</string>
+    <string name="action_sign_apk">APKに署名 (修復)</string>
+    <string name="msg_apk_signed">%1$s に署名しました（インストール可能）</string>
+    <string name="msg_sign_failed">APKの署名に失敗しました: %1$s</string>
 </resources>

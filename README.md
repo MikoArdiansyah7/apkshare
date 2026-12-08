@@ -23,9 +23,11 @@ Aplikasi Android untuk mengekstrak dan membagikan file `.apk` dari aplikasi terp
    - Mode **Pilih Banyak** (*multi-select* dengan tekan tahan) untuk mengirim beberapa APK sekaligus.
    - Dukungan **Split APK** (`.apks` bundle atau berbagi `base.apk`).
 
-2. **Pustaka File APK & Impor Lokal**
+2. **Pustaka File APK, Impor Lokal & APK Signer (v1/v2/v3)**
    - Mengimpor file `.apk` yang sudah ada di penyimpanan perangkat melalui *Storage Access Framework* (tanpa meminta izin penyimpanan luas).
-   - Mengekspor APK hasil ekstraksi langsung ke folder Unduhan atau penyimpanan pilihan pengguna.
+   - Mendeteksi status tanda tangan digital (`SIGNED v1/v2/v3` vs `UNSIGNED`) secara otomatis.
+   - Menyediakan fitur **Sign APK (Fix Install)** langsung di perangkat menggunakan kunci RSA-2048 lokal agar APK *unsigned* dapat diinstal di Android.
+   - Mengekspor APK hasil ekstraksi maupun hasil tanda tangan langsung ke folder Unduhan atau penyimpanan pilihan pengguna.
 
 3. **Kirim Cepat via Wi-Fi / Hotspot (Tanpa Aplikasi Penerima)**
    - Menjalankan server HTTP lokal langsung dari perangkat pada jaringan Wi-Fi atau Hotspot yang sama.
@@ -48,6 +50,7 @@ Aplikasi Android untuk mengekstrak dan membagikan file `.apk` dari aplikasi terp
 - **UI Framework:** Jetpack Compose + Material Design 3
 - **Arsitektur:** MVVM (`AndroidViewModel`, `StateFlow`, `SharedFlow`, Kotlin Coroutines)
 - **Transfer Lokal:** `java.net.ServerSocket` (HTTP/1.1 lokal) + `FileProvider`
+- **Verifikasi & Tanda Tangan APK:** Android `apksig` (`v1/v2/v3`) + BouncyCastle (`bcpkix`)
 - **QR Code:** ZXing Core (`com.google.zxing:core`)
 - **Tipografi:** Space Grotesk, Plus Jakarta Sans, JetBrains Mono (dibundel lokal di `res/font/`)
 
@@ -64,7 +67,8 @@ app/src/main/
 └── java/com/example/
     ├── MainActivity.kt              # Entry point, Locale provider, navigasi adaptif, Share Sheet & SAF
     ├── data/
-    │   └── ApkRepository.kt         # Pembaca PackageManager, ekstraksi .apk/.apks, FileProvider
+    │   ├── ApkRepository.kt         # Pembaca PackageManager, ekstraksi .apk/.apks, FileProvider
+    │   └── ApkSignatureHelper.kt    # Verifikasi & penandatanganan APK (v1/v2/v3) secara lokal
     ├── model/
     │   └── ApkModels.kt             # Model data aplikasi, AppLanguage, file tersimpan, & status Wi-Fi
     ├── transfer/

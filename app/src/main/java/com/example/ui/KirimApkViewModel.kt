@@ -338,6 +338,21 @@ class KirimApkViewModel(application: Application) : AndroidViewModel(application
         }
     }
 
+    fun signSavedApk(saved: SavedApkFile) {
+        viewModelScope.launch {
+            val ctx = localizedContext()
+            _uiState.value = _uiState.value.copy(isBusy = true)
+            runCatching {
+                val signed = repository.signSavedApk(saved)
+                refreshSavedApks()
+                _events.emit(UiEvent.ShowMessage(ctx.getString(R.string.msg_apk_signed, signed.fileName)))
+            }.onFailure {
+                _events.emit(UiEvent.ShowMessage(ctx.getString(R.string.msg_sign_failed, it.message ?: "")))
+            }
+            _uiState.value = _uiState.value.copy(isBusy = false)
+        }
+    }
+
     fun startWifiShareForApp(app: InstalledAppInfo, asBundle: Boolean = false) {
         viewModelScope.launch {
             val ctx = localizedContext()
