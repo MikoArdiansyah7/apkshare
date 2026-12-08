@@ -68,10 +68,12 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.example.R
 import com.example.model.AppFilter
+import com.example.model.AppLanguage
 import com.example.model.AppSort
 import com.example.model.InstalledAppInfo
 import com.example.ui.KirimApkUiState
@@ -88,6 +90,7 @@ fun AppsTabScreen(
     onSearchChange: (String) -> Unit,
     onFilterChange: (AppFilter) -> Unit,
     onSortChange: (AppSort) -> Unit,
+    onLanguageChange: (AppLanguage) -> Unit,
     onRefresh: () -> Unit,
     onOpenInfo: () -> Unit,
     onAppClick: (InstalledAppInfo) -> Unit,
@@ -99,6 +102,7 @@ fun AppsTabScreen(
     modifier: Modifier = Modifier
 ) {
     var sortMenuExpanded by remember { mutableStateOf(false) }
+    var langMenuExpanded by remember { mutableStateOf(false) }
     val selectionMode = uiState.selectedPackages.isNotEmpty()
 
     Column(modifier = modifier.fillMaxSize()) {
@@ -123,7 +127,7 @@ fun AppsTabScreen(
                 ) {
                     Image(
                         painter = painterResource(id = R.drawable.img_khimdev_profile),
-                        contentDescription = "Profil Khimdev",
+                        contentDescription = stringResource(R.string.cd_profile_avatar),
                         contentScale = ContentScale.Crop,
                         modifier = Modifier
                             .size(46.dp)
@@ -135,12 +139,12 @@ fun AppsTabScreen(
                     Spacer(modifier = Modifier.width(12.dp))
                     Column(modifier = Modifier.weight(1f)) {
                         Text(
-                            text = "KirimAPK",
+                            text = stringResource(R.string.app_name),
                             style = MaterialTheme.typography.headlineMedium,
                             color = MaterialTheme.colorScheme.onSurface
                         )
                         Text(
-                            text = "${uiState.totalUserApps} aplikasi • Tahan untuk pilih banyak",
+                            text = stringResource(R.string.apps_header_subtitle, uiState.totalUserApps),
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                             maxLines = 1,
@@ -148,22 +152,64 @@ fun AppsTabScreen(
                         )
                     }
                 }
-                Spacer(modifier = Modifier.width(8.dp))
-                IconButton(
-                    onClick = onRefresh,
-                    modifier = Modifier
-                        .minimumInteractiveComponentSize()
-                        .background(
-                            color = Color.White.copy(alpha = 0.14f),
-                            shape = CircleShape
-                        )
-                        .testTag("refresh_apps_button")
+                Spacer(modifier = Modifier.width(6.dp))
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(6.dp)
                 ) {
-                    Icon(
-                        imageVector = Icons.Rounded.Refresh,
-                        contentDescription = "Muat ulang daftar aplikasi",
-                        tint = MaterialTheme.colorScheme.onSurface
-                    )
+                    Box {
+                        Surface(
+                            shape = RoundedCornerShape(999.dp),
+                            color = Color.White.copy(alpha = 0.14f),
+                            modifier = Modifier
+                                .clip(RoundedCornerShape(999.dp))
+                                .clickable { langMenuExpanded = true }
+                                .testTag("header_language_button")
+                        ) {
+                            Text(
+                                text = uiState.language.shortCode,
+                                style = MaterialTheme.typography.labelLarge,
+                                color = MaterialTheme.colorScheme.primary,
+                                modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp)
+                            )
+                        }
+                        DropdownMenu(
+                            expanded = langMenuExpanded,
+                            onDismissRequest = { langMenuExpanded = false }
+                        ) {
+                            AppLanguage.entries.forEach { lang ->
+                                val labelText = if (lang == AppLanguage.SYSTEM) {
+                                    "${lang.shortCode} • ${stringResource(R.string.language_system)}"
+                                } else {
+                                    "${lang.shortCode} • ${lang.nativeLabel}"
+                                }
+                                DropdownMenuItem(
+                                    text = { Text(labelText) },
+                                    onClick = {
+                                        onLanguageChange(lang)
+                                        langMenuExpanded = false
+                                    }
+                                )
+                            }
+                        }
+                    }
+
+                    IconButton(
+                        onClick = onRefresh,
+                        modifier = Modifier
+                            .minimumInteractiveComponentSize()
+                            .background(
+                                color = Color.White.copy(alpha = 0.14f),
+                                shape = CircleShape
+                            )
+                            .testTag("refresh_apps_button")
+                    ) {
+                        Icon(
+                            imageVector = Icons.Rounded.Refresh,
+                            contentDescription = stringResource(R.string.cd_refresh_apps),
+                            tint = MaterialTheme.colorScheme.onSurface
+                        )
+                    }
                 }
             }
         }
@@ -197,11 +243,11 @@ fun AppsTabScreen(
                         ) {
                             Icon(
                                 imageVector = Icons.Rounded.Close,
-                                contentDescription = "Batal pilih"
+                                contentDescription = stringResource(R.string.cd_cancel_selection)
                             )
                         }
                         Text(
-                            text = "${uiState.selectedPackages.size} dipilih",
+                            text = stringResource(R.string.selected_count, uiState.selectedPackages.size),
                             style = MaterialTheme.typography.titleMedium,
                             color = MaterialTheme.colorScheme.onPrimaryContainer
                         )
@@ -215,7 +261,7 @@ fun AppsTabScreen(
                         ) {
                             Icon(
                                 imageVector = Icons.Rounded.WifiTethering,
-                                contentDescription = "Kirim via Wi-Fi"
+                                contentDescription = stringResource(R.string.tab_wifi)
                             )
                         }
                         Button(
@@ -225,11 +271,11 @@ fun AppsTabScreen(
                         ) {
                             Icon(
                                 imageVector = Icons.Rounded.Share,
-                                contentDescription = "Bagikan aplikasi terpilih",
+                                contentDescription = stringResource(R.string.action_share),
                                 modifier = Modifier.size(18.dp)
                             )
                             Spacer(modifier = Modifier.width(6.dp))
-                            Text("Bagikan")
+                            Text(stringResource(R.string.action_share))
                         }
                     }
                 }
@@ -242,7 +288,7 @@ fun AppsTabScreen(
             onValueChange = onSearchChange,
             placeholder = {
                 Text(
-                    text = "Cari aplikasi atau nama paket…",
+                    text = stringResource(R.string.search_apps_hint),
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
@@ -250,7 +296,7 @@ fun AppsTabScreen(
             leadingIcon = {
                 Icon(
                     imageVector = Icons.Rounded.Search,
-                    contentDescription = "Cari",
+                    contentDescription = stringResource(R.string.cd_search),
                     tint = MaterialTheme.colorScheme.primary
                 )
             },
@@ -262,7 +308,7 @@ fun AppsTabScreen(
                     ) {
                         Icon(
                             imageVector = Icons.Rounded.Close,
-                            contentDescription = "Hapus pencarian"
+                            contentDescription = stringResource(R.string.cd_clear_search)
                         )
                     }
                 }
@@ -306,21 +352,21 @@ fun AppsTabScreen(
                 FilterChip(
                     selected = uiState.filter == AppFilter.USER,
                     onClick = { onFilterChange(AppFilter.USER) },
-                    label = { Text("Pengguna") },
+                    label = { Text(stringResource(R.string.filter_user_apps)) },
                     colors = chipColors,
                     modifier = Modifier.testTag("filter_user_chip")
                 )
                 FilterChip(
                     selected = uiState.filter == AppFilter.ALL,
                     onClick = { onFilterChange(AppFilter.ALL) },
-                    label = { Text("Semua (${uiState.totalApps})") },
+                    label = { Text(stringResource(R.string.filter_all_apps, uiState.totalApps)) },
                     colors = chipColors,
                     modifier = Modifier.testTag("filter_all_chip")
                 )
                 FilterChip(
                     selected = uiState.filter == AppFilter.SYSTEM,
                     onClick = { onFilterChange(AppFilter.SYSTEM) },
-                    label = { Text("Sistem") },
+                    label = { Text(stringResource(R.string.filter_system_apps)) },
                     colors = chipColors,
                     modifier = Modifier.testTag("filter_system_chip")
                 )
@@ -333,15 +379,15 @@ fun AppsTabScreen(
                 ) {
                     Icon(
                         imageVector = Icons.AutoMirrored.Rounded.Sort,
-                        contentDescription = "Urutkan",
+                        contentDescription = stringResource(R.string.cd_sort),
                         modifier = Modifier.size(18.dp)
                     )
                     Spacer(modifier = Modifier.width(4.dp))
                     Text(
                         text = when (uiState.sort) {
-                            AppSort.NAME -> "Nama"
-                            AppSort.SIZE -> "Ukuran"
-                            AppSort.UPDATED -> "Terbaru"
+                            AppSort.NAME -> stringResource(R.string.sort_name)
+                            AppSort.SIZE -> stringResource(R.string.sort_size)
+                            AppSort.UPDATED -> stringResource(R.string.sort_updated)
                         }
                     )
                 }
@@ -350,21 +396,21 @@ fun AppsTabScreen(
                     onDismissRequest = { sortMenuExpanded = false }
                 ) {
                     DropdownMenuItem(
-                        text = { Text("Nama (A–Z)") },
+                        text = { Text(stringResource(R.string.sort_name_full)) },
                         onClick = {
                             onSortChange(AppSort.NAME)
                             sortMenuExpanded = false
                         }
                     )
                     DropdownMenuItem(
-                        text = { Text("Ukuran Terbesar") },
+                        text = { Text(stringResource(R.string.sort_size_full)) },
                         onClick = {
                             onSortChange(AppSort.SIZE)
                             sortMenuExpanded = false
                         }
                     )
                     DropdownMenuItem(
-                        text = { Text("Terbaru Diperbarui") },
+                        text = { Text(stringResource(R.string.sort_updated_full)) },
                         onClick = {
                             onSortChange(AppSort.UPDATED)
                             sortMenuExpanded = false
@@ -389,7 +435,7 @@ fun AppsTabScreen(
                         ) {
                             CircularProgressIndicator()
                             Text(
-                                text = "Memindai aplikasi terpasang…",
+                                text = stringResource(R.string.scanning_apps),
                                 style = MaterialTheme.typography.bodyMedium,
                                 color = MaterialTheme.colorScheme.onSurface
                             )
@@ -413,16 +459,16 @@ fun AppsTabScreen(
                         ) {
                             Icon(
                                 imageVector = Icons.Rounded.Apps,
-                                contentDescription = "Tidak ada aplikasi",
+                                contentDescription = stringResource(R.string.msg_no_apps),
                                 tint = MaterialTheme.colorScheme.primary,
                                 modifier = Modifier.size(48.dp)
                             )
                             Text(
-                                text = "Tidak ada aplikasi yang cocok",
+                                text = stringResource(R.string.msg_no_apps),
                                 style = MaterialTheme.typography.titleMedium
                             )
                             Text(
-                                text = "Coba ubah kata kunci pencarian atau pilih filter Semua.",
+                                text = stringResource(R.string.msg_no_apps_hint),
                                 style = MaterialTheme.typography.bodyMedium,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant
                             )
@@ -503,7 +549,7 @@ private fun InstalledAppCard(
                 if (isSelected) {
                     Icon(
                         imageVector = Icons.Rounded.CheckCircle,
-                        contentDescription = "Terpilih",
+                        contentDescription = stringResource(R.string.cd_selected),
                         tint = MaterialTheme.colorScheme.primary,
                         modifier = Modifier
                             .align(Alignment.BottomEnd)
@@ -534,7 +580,7 @@ private fun InstalledAppCard(
                             shape = RoundedCornerShape(6.dp)
                         ) {
                             Text(
-                                text = "SPLIT",
+                                text = stringResource(R.string.badge_split),
                                 style = MaterialTheme.typography.labelSmall,
                                 color = MaterialTheme.colorScheme.onTertiaryContainer,
                                 modifier = Modifier.padding(horizontal = 5.dp, vertical = 2.dp)
@@ -570,7 +616,7 @@ private fun InstalledAppCard(
                 ) {
                     Icon(
                         imageVector = Icons.Rounded.Share,
-                        contentDescription = "Bagikan ${app.appName}"
+                        contentDescription = stringResource(R.string.cd_share_app, app.appName)
                     )
                 }
             }

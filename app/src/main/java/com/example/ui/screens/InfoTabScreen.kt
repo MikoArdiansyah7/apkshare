@@ -2,6 +2,7 @@ package com.example.ui.screens
 
 import android.content.Intent
 import android.net.Uri
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -26,6 +27,7 @@ import androidx.compose.material.icons.rounded.BugReport
 import androidx.compose.material.icons.rounded.Code
 import androidx.compose.material.icons.rounded.ContentCopy
 import androidx.compose.material.icons.rounded.Email
+import androidx.compose.material.icons.rounded.Language
 import androidx.compose.material.icons.rounded.Person
 import androidx.compose.material.icons.rounded.Verified
 import androidx.compose.material3.Button
@@ -48,25 +50,32 @@ import androidx.compose.ui.platform.LocalClipboardManager
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.example.BuildConfig
 import com.example.R
+import com.example.model.AppLanguage
 import com.example.ui.components.LiquidGlassPanel
 import com.example.ui.theme.MonoCodeStyle
 
 @Composable
 fun InfoTabScreen(
+    currentLanguage: AppLanguage,
+    onLanguageChange: (AppLanguage) -> Unit,
+    onLaunchIntent: (Intent) -> Unit,
     onShowMessage: (String) -> Unit,
     modifier: Modifier = Modifier
 ) {
     val context = LocalContext.current
     val clipboard = LocalClipboardManager.current
 
-    val devEmail = "mikonvidia@gmail.com"
-    val githubUrl = "https://github.com/MikoArdiansyah7/"
+    val devName = stringResource(R.string.dev_name)
+    val devEmail = stringResource(R.string.dev_email)
+    val githubUrl = stringResource(R.string.dev_github)
+    val emailChooserTitle = stringResource(R.string.chooser_send_email)
 
     Column(
         modifier = modifier
@@ -105,7 +114,7 @@ fun InfoTabScreen(
                 ) {
                     Image(
                         painter = painterResource(id = R.drawable.img_khimdev_profile),
-                        contentDescription = "Profil Aplikasi dan Developer Khimdev",
+                        contentDescription = stringResource(R.string.cd_profile_avatar),
                         contentScale = ContentScale.Crop,
                         modifier = Modifier.fillMaxSize()
                     )
@@ -116,13 +125,13 @@ fun InfoTabScreen(
                     horizontalArrangement = Arrangement.spacedBy(6.dp)
                 ) {
                     Text(
-                        text = "Khimdev",
+                        text = devName,
                         style = MaterialTheme.typography.headlineMedium,
                         color = MaterialTheme.colorScheme.onSurface
                     )
                     Icon(
                         imageVector = Icons.Rounded.Verified,
-                        contentDescription = "Terverifikasi",
+                        contentDescription = devName,
                         tint = MaterialTheme.colorScheme.primary,
                         modifier = Modifier.size(20.dp)
                     )
@@ -133,7 +142,7 @@ fun InfoTabScreen(
                     shape = RoundedCornerShape(999.dp)
                 ) {
                     Text(
-                        text = "KirimAPK • v${BuildConfig.VERSION_NAME}",
+                        text = "${stringResource(R.string.app_name)} • v${BuildConfig.VERSION_NAME}",
                         style = MaterialTheme.typography.labelLarge,
                         color = MaterialTheme.colorScheme.onPrimaryContainer,
                         modifier = Modifier.padding(horizontal = 14.dp, vertical = 5.dp)
@@ -141,11 +150,85 @@ fun InfoTabScreen(
                 }
 
                 Text(
-                    text = "Aplikasi ringan untuk mengekstrak dan berbagi file APK secara langsung lewat Share Sheet atau Wi-Fi Hotspot.",
+                    text = stringResource(R.string.info_app_desc),
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     textAlign = TextAlign.Center
                 )
+            }
+        }
+
+        // Language Switcher Card (ID / EN / JP)
+        LiquidGlassPanel(
+            tintColor = Color(0x580C131A),
+            modifier = Modifier.fillMaxWidth()
+        ) {
+            Column(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(18.dp),
+                verticalArrangement = Arrangement.spacedBy(12.dp)
+            ) {
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(10.dp)
+                ) {
+                    Icon(
+                        imageVector = Icons.Rounded.Language,
+                        contentDescription = stringResource(R.string.language_card_title),
+                        tint = MaterialTheme.colorScheme.primary
+                    )
+                    Text(
+                        text = stringResource(R.string.language_card_title),
+                        style = MaterialTheme.typography.titleLarge,
+                        color = MaterialTheme.colorScheme.onSurface
+                    )
+                }
+
+                Column(
+                    modifier = Modifier.fillMaxWidth(),
+                    verticalArrangement = Arrangement.spacedBy(8.dp)
+                ) {
+                    AppLanguage.entries.chunked(2).forEach { rowItems ->
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.spacedBy(8.dp)
+                        ) {
+                            rowItems.forEach { lang ->
+                                val selected = lang == currentLanguage
+                                val displayLabel = if (lang == AppLanguage.SYSTEM) {
+                                    stringResource(R.string.language_system)
+                                } else {
+                                    "${lang.shortCode} • ${lang.nativeLabel}"
+                                }
+                                Surface(
+                                    shape = RoundedCornerShape(14.dp),
+                                    color = if (selected) Color(0x880B4F3E) else Color(0x4A131D27),
+                                    border = BorderStroke(
+                                        width = if (selected) 1.5.dp else 1.dp,
+                                        color = if (selected) MaterialTheme.colorScheme.primary else Color.White.copy(alpha = 0.25f)
+                                    ),
+                                    modifier = Modifier
+                                        .weight(1f)
+                                        .height(48.dp)
+                                        .clip(RoundedCornerShape(14.dp))
+                                        .clickable { onLanguageChange(lang) }
+                                        .testTag("language_option_${lang.code}")
+                                ) {
+                                    Box(contentAlignment = Alignment.Center) {
+                                        Text(
+                                            text = displayLabel,
+                                            style = MaterialTheme.typography.labelLarge,
+                                            color = if (selected) Color.White else MaterialTheme.colorScheme.onSurface,
+                                            maxLines = 1,
+                                            overflow = TextOverflow.Ellipsis
+                                        )
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
             }
         }
 
@@ -166,11 +249,11 @@ fun InfoTabScreen(
                 ) {
                     Icon(
                         imageVector = Icons.Rounded.BugReport,
-                        contentDescription = "Laporkan bug",
+                        contentDescription = stringResource(R.string.info_bug_title),
                         tint = MaterialTheme.colorScheme.tertiary
                     )
                     Text(
-                        text = "Laporkan Bug & Dukungan",
+                        text = stringResource(R.string.info_bug_title),
                         style = MaterialTheme.typography.titleLarge,
                         color = MaterialTheme.colorScheme.onSurface
                     )
@@ -178,7 +261,7 @@ fun InfoTabScreen(
 
                 InfoActionTile(
                     icon = Icons.Rounded.Email,
-                    label = "Email Report Bug",
+                    label = stringResource(R.string.info_bug_email_label),
                     value = devEmail,
                     testTag = "info_email_tile",
                     onClick = {
@@ -187,15 +270,15 @@ fun InfoTabScreen(
                             putExtra(Intent.EXTRA_SUBJECT, "Report Bug - KirimAPK v${BuildConfig.VERSION_NAME}")
                         }
                         runCatching {
-                            context.startActivity(Intent.createChooser(intent, "Kirim Email ke Khimdev"))
+                            onLaunchIntent(Intent.createChooser(intent, emailChooserTitle))
                         }.onFailure {
                             clipboard.setText(AnnotatedString(devEmail))
-                            onShowMessage("Tidak ada app email, alamat disalin: $devEmail")
+                            onShowMessage(context.getString(R.string.msg_no_email_app_copied, devEmail))
                         }
                     },
                     onCopy = {
                         clipboard.setText(AnnotatedString(devEmail))
-                        onShowMessage("Email disalin: $devEmail")
+                        onShowMessage(context.getString(R.string.msg_email_copied, devEmail))
                     }
                 )
 
@@ -206,10 +289,10 @@ fun InfoTabScreen(
                             putExtra(Intent.EXTRA_SUBJECT, "Report Bug - KirimAPK v${BuildConfig.VERSION_NAME}")
                         }
                         runCatching {
-                            context.startActivity(Intent.createChooser(intent, "Kirim Laporan Bug"))
+                            onLaunchIntent(Intent.createChooser(intent, emailChooserTitle))
                         }.onFailure {
                             clipboard.setText(AnnotatedString(devEmail))
-                            onShowMessage("Email disalin ke papan klip")
+                            onShowMessage(context.getString(R.string.msg_no_email_app_copied, devEmail))
                         }
                     },
                     shape = RoundedCornerShape(14.dp),
@@ -228,7 +311,7 @@ fun InfoTabScreen(
                         modifier = Modifier.size(18.dp)
                     )
                     Spacer(modifier = Modifier.width(8.dp))
-                    Text("Kirim Report Bug ke Email")
+                    Text(stringResource(R.string.action_send_bug_email))
                 }
             }
         }
@@ -250,11 +333,11 @@ fun InfoTabScreen(
                 ) {
                     Icon(
                         imageVector = Icons.Rounded.Code,
-                        contentDescription = "GitHub",
+                        contentDescription = stringResource(R.string.label_github),
                         tint = MaterialTheme.colorScheme.secondary
                     )
                     Text(
-                        text = "Repositori & Profil GitHub",
+                        text = stringResource(R.string.info_github_title),
                         style = MaterialTheme.typography.titleLarge,
                         color = MaterialTheme.colorScheme.onSurface
                     )
@@ -262,33 +345,33 @@ fun InfoTabScreen(
 
                 InfoActionTile(
                     icon = Icons.Rounded.Person,
-                    label = "Developer",
-                    value = "Khimdev",
+                    label = stringResource(R.string.label_developer),
+                    value = devName,
                     testTag = "info_developer_tile",
                     onClick = {
-                        clipboard.setText(AnnotatedString("Khimdev"))
-                        onShowMessage("Nama developer: Khimdev")
+                        clipboard.setText(AnnotatedString(devName))
+                        onShowMessage(devName)
                     },
                     onCopy = null
                 )
 
                 InfoActionTile(
                     icon = Icons.AutoMirrored.Rounded.OpenInNew,
-                    label = "GitHub",
+                    label = stringResource(R.string.label_github),
                     value = githubUrl,
                     testTag = "info_github_tile",
                     onClick = {
                         val intent = Intent(Intent.ACTION_VIEW, Uri.parse(githubUrl))
                         runCatching {
-                            context.startActivity(intent)
+                            onLaunchIntent(intent)
                         }.onFailure {
                             clipboard.setText(AnnotatedString(githubUrl))
-                            onShowMessage("Tautan GitHub disalin: $githubUrl")
+                            onShowMessage(context.getString(R.string.msg_github_copied))
                         }
                     },
                     onCopy = {
                         clipboard.setText(AnnotatedString(githubUrl))
-                        onShowMessage("Link GitHub disalin")
+                        onShowMessage(context.getString(R.string.msg_github_copied))
                     }
                 )
             }
@@ -351,7 +434,7 @@ private fun InfoActionTile(
                 ) {
                     Icon(
                         imageVector = Icons.Rounded.ContentCopy,
-                        contentDescription = "Salin $label",
+                        contentDescription = label,
                         tint = MaterialTheme.colorScheme.secondary,
                         modifier = Modifier.size(18.dp)
                     )

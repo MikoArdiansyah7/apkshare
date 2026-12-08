@@ -9,6 +9,18 @@ enum class MainTab {
     INFO
 }
 
+enum class AppLanguage(val code: String, val shortCode: String, val nativeLabel: String) {
+    SYSTEM("system", "AUTO", "Sistem"),
+    INDONESIAN("id", "ID", "Indonesia"),
+    ENGLISH("en", "EN", "English"),
+    JAPANESE("ja", "JP", "日本語");
+
+    companion object {
+        fun fromCode(code: String?): AppLanguage =
+            entries.firstOrNull { it.code == code } ?: SYSTEM
+    }
+}
+
 enum class AppFilter {
     USER,
     ALL,

@@ -1,27 +1,119 @@
 <resources>
-    <string name="app_name">KirimAPK</string>
+    <string name="app_name" translatable="false">KirimAPK</string>
+
+    <!-- Navigation Tabs -->
     <string name="tab_apps">Aplikasi</string>
     <string name="tab_files">File APK</string>
-    <string name="tab_wifi">Kirim Wi-Fi</string>
+    <string name="tab_wifi">Wi-Fi</string>
+    <string name="tab_info">Info</string>
+
+    <!-- Header & Search -->
+    <string name="apps_header_subtitle">%1$d aplikasi • Tahan untuk pilih banyak</string>
+    <string name="cd_refresh_apps">Muat ulang daftar aplikasi</string>
+    <string name="cd_profile_avatar">Profil Khimdev</string>
     <string name="search_apps_hint">Cari aplikasi atau nama paket…</string>
-    <string name="filter_user_apps">Aplikasi Pengguna</string>
-    <string name="filter_all_apps">Semua</string>
+    <string name="cd_search">Cari</string>
+    <string name="cd_clear_search">Hapus pencarian</string>
+
+    <!-- Filters & Sort -->
+    <string name="filter_user_apps">Pengguna</string>
+    <string name="filter_all_apps">Semua (%1$d)</string>
     <string name="filter_system_apps">Sistem</string>
     <string name="sort_name">Nama</string>
     <string name="sort_size">Ukuran</string>
     <string name="sort_updated">Terbaru</string>
-    <string name="action_share_apk">Bagikan APK</string>
-    <string name="action_save_apk">Simpan APK</string>
-    <string name="action_wifi_share">Kirim via Wi-Fi</string>
-    <string name="action_pick_apk">Pilih File .APK</string>
-    <string name="action_stop_server">Hentikan Server</string>
-    <string name="action_copy_link">Salin Tautan</string>
-    <string name="action_refresh">Muat Ulang</string>
+    <string name="sort_name_full">Nama (A–Z)</string>
+    <string name="sort_size_full">Ukuran Terbesar</string>
+    <string name="sort_updated_full">Terbaru Diperbarui</string>
+    <string name="cd_sort">Urutkan</string>
+
+    <!-- Multi-selection & App List -->
+    <string name="selected_count">%1$d dipilih</string>
+    <string name="cd_cancel_selection">Batal pilih</string>
+    <string name="action_share">Bagikan</string>
+    <string name="scanning_apps">Memindai aplikasi terpasang…</string>
     <string name="msg_no_apps">Tidak ada aplikasi yang cocok</string>
-    <string name="msg_no_saved_apks">Belum ada file APK diekstrak</string>
-    <string name="msg_wifi_idle">Pilih aplikasi atau file APK untuk mulai berbagi lewat Wi-Fi tanpa aplikasi penerima.</string>
-    <string name="tab_info">Info</string>
-    <string name="dev_name">Khimdev</string>
-    <string name="dev_email">mikonvidia@gmail.com</string>
-    <string name="dev_github">https://github.com/MikoArdiansyah7/</string>
+    <string name="msg_no_apps_hint">Coba ubah kata kunci pencarian atau pilih filter Semua.</string>
+    <string name="badge_split">SPLIT</string>
+    <string name="cd_app_icon">Ikon aplikasi %1$s</string>
+    <string name="cd_selected">Terpilih</string>
+    <string name="cd_share_app">Bagikan %1$s</string>
+
+    <!-- App Detail Sheet -->
+    <string name="label_version">Versi</string>
+    <string name="label_size">Ukuran</string>
+    <string name="label_updated">Diperbarui</string>
+    <string name="split_apk_notice">Aplikasi ini memakai %1$d Split APK. Anda bisa mengirim base .apk langsung atau paket .apks lengkap.</string>
+    <string name="action_share_base_apk">Bagikan Base APK (.apk)</string>
+    <string name="action_share_apk_now">Bagikan APK Sekarang</string>
+    <string name="action_wifi_share_qr">Kirim via Wi-Fi / Hotspot (QR Code)</string>
+    <string name="action_share_split_bundle">Bagikan Paket Split Lengkap (.apks)</string>
+    <string name="action_to_library">Ke File APK</string>
+    <string name="action_export_apk">Ekspor .APK</string>
+
+    <!-- Saved Files Tab -->
+    <string name="files_title">Pustaka File APK</string>
+    <string name="files_subtitle">Impor file .apk yang sudah ada di penyimpanan Anda atau kelola APK yang sudah diekstrak.</string>
+    <string name="action_pick_apk">Pilih File .APK dari Perangkat</string>
+    <string name="msg_no_saved_apks">Belum ada file APK tersimpan</string>
+    <string name="msg_no_saved_apks_hint">Ekstrak aplikasi dari tab Aplikasi atau pilih file .apk dari perangkat Anda.</string>
+    <string name="action_export">Ekspor</string>
+    <string name="cd_delete_file">Hapus %1$s</string>
+
+    <!-- Wi-Fi Tab -->
+    <string name="wifi_idle_title">Kirim APK Tanpa Aplikasi Penerima</string>
+    <string name="wifi_idle_subtitle">Bagikan file APK ke HP teman cukup lewat browser dan QR Code di jaringan Wi-Fi atau Hotspot yang sama.</string>
+    <string name="wifi_step_1">Hubungkan kedua HP ke Wi-Fi atau Hotspot yang sama.</string>
+    <string name="wifi_step_2">Pilih aplikasi dari daftar atau pilih file .APK.</string>
+    <string name="wifi_step_3">Scan QR Code dari HP penerima lalu ketuk Unduh APK.</string>
+    <string name="action_choose_from_apps">Pilih dari Daftar Aplikasi</string>
+    <string name="action_choose_local_apk">Pilih File .APK Lokal</string>
+    <string name="wifi_active_title">Server Wi-Fi Aktif</string>
+    <string name="wifi_active_stats">%1$d file siap • %2$dx diunduh</string>
+    <string name="wifi_scan_qr_title">Scan QR di HP Penerima</string>
+    <string name="wifi_or_open_link">Atau buka tautan ini di browser:</string>
+    <string name="action_copy_link">Salin Link</string>
+    <string name="action_stop_server">Hentikan</string>
+    <string name="wifi_shared_list_title">Daftar APK Dibagikan</string>
+    <string name="wifi_error_title">Gagal Membuka Server Wi-Fi</string>
+    <string name="action_reset">Reset</string>
+    <string name="msg_link_copied">Tautan disalin: %1$s</string>
+
+    <!-- Info & Language Screen -->
+    <string name="dev_name" translatable="false">Khimdev</string>
+    <string name="dev_email" translatable="false">mikonvidia@gmail.com</string>
+    <string name="dev_github" translatable="false">https://github.com/MikoArdiansyah7/</string>
+    <string name="info_app_desc">Aplikasi ringan untuk mengekstrak dan berbagi file APK secara langsung lewat Share Sheet atau Wi-Fi Hotspot.</string>
+    <string name="language_card_title">Bahasa Aplikasi</string>
+    <string name="language_system">Ikuti Sistem</string>
+    <string name="language_id">Indonesia</string>
+    <string name="language_en">English</string>
+    <string name="language_ja">日本語</string>
+    <string name="msg_language_changed">Bahasa diubah ke %1$s</string>
+    <string name="info_bug_title">Laporkan Bug &amp; Dukungan</string>
+    <string name="info_bug_email_label">Email Report Bug</string>
+    <string name="action_send_bug_email">Kirim Report Bug ke Email</string>
+    <string name="chooser_send_email">Kirim Email ke Khimdev</string>
+    <string name="info_github_title">Repositori &amp; Profil GitHub</string>
+    <string name="label_developer">Developer</string>
+    <string name="label_github">GitHub</string>
+    <string name="msg_email_copied">Email disalin: %1$s</string>
+    <string name="msg_no_email_app_copied">Tidak ada app email, alamat disalin: %1$s</string>
+    <string name="msg_github_copied">Link GitHub disalin</string>
+
+    <!-- ViewModel & System Messages -->
+    <string name="msg_no_share_receiver">Tidak ada aplikasi penerima yang tersedia</string>
+    <string name="msg_extract_failed">Gagal mengekstrak %1$s: %2$s</string>
+    <string name="msg_prepare_failed">Gagal menyiapkan file APK: %1$s</string>
+    <string name="msg_file_saved">File %1$s berhasil disimpan</string>
+    <string name="msg_save_failed">Gagal menyimpan file: %1$s</string>
+    <string name="msg_saved_to_library">%1$s disimpan ke tab File APK</string>
+    <string name="msg_save_library_failed">Gagal menyimpan ke pustaka: %1$s</string>
+    <string name="msg_imported_ready">File %1$s siap dibagikan</string>
+    <string name="msg_import_unreadable">Tidak dapat membaca file APK tersebut</string>
+    <string name="msg_import_failed">Gagal mengimpor file APK: %1$s</string>
+    <string name="msg_file_deleted">%1$s dihapus</string>
+    <string name="msg_wifi_start_failed">Gagal memulai server Wi-Fi: %1$s</string>
+    <string name="share_title_single">Bagikan %1$s</string>
+    <string name="share_title_multiple">Bagikan %1$d APK</string>
 </resources>

@@ -35,9 +35,12 @@ import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import com.example.R
 import com.example.model.InstalledAppInfo
 import com.example.ui.theme.MonoCodeStyle
 import com.example.ui.util.formatFileSize
@@ -59,7 +62,7 @@ fun AppDetailBottomSheet(
     ModalBottomSheet(
         onDismissRequest = onDismiss,
         sheetState = sheetState,
-        containerColor = androidx.compose.ui.graphics.Color(0xDE0E151D),
+        containerColor = Color(0xDE0E151D),
         contentColor = MaterialTheme.colorScheme.onSurface
     ) {
         Column(
@@ -103,17 +106,17 @@ fun AppDetailBottomSheet(
                 horizontalArrangement = Arrangement.spacedBy(8.dp)
             ) {
                 InfoStatPill(
-                    label = "Versi",
+                    label = stringResource(R.string.label_version),
                     value = "v${app.versionName}",
                     modifier = Modifier.weight(1f)
                 )
                 InfoStatPill(
-                    label = "Ukuran",
+                    label = stringResource(R.string.label_size),
                     value = formatFileSize(app.sizeBytes),
                     modifier = Modifier.weight(1f)
                 )
                 InfoStatPill(
-                    label = "Diperbarui",
+                    label = stringResource(R.string.label_updated),
                     value = formatShortDate(app.lastUpdateTime),
                     modifier = Modifier.weight(1f)
                 )
@@ -126,7 +129,7 @@ fun AppDetailBottomSheet(
                     modifier = Modifier.fillMaxWidth()
                 ) {
                     Text(
-                        text = "Aplikasi ini memakai ${app.splitApkPaths.size + 1} Split APK. Anda bisa mengirim base .apk langsung atau paket .apks lengkap.",
+                        text = stringResource(R.string.split_apk_notice, app.splitApkPaths.size + 1),
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onTertiaryContainer,
                         modifier = Modifier.padding(12.dp)
@@ -146,12 +149,16 @@ fun AppDetailBottomSheet(
             ) {
                 Icon(
                     imageVector = Icons.Rounded.Share,
-                    contentDescription = "Bagikan file APK",
+                    contentDescription = stringResource(R.string.action_share),
                     modifier = Modifier.size(20.dp)
                 )
                 Spacer(modifier = Modifier.width(8.dp))
                 Text(
-                    text = if (app.hasSplits) "Bagikan Base APK (.apk)" else "Bagikan APK Sekarang",
+                    text = if (app.hasSplits) {
+                        stringResource(R.string.action_share_base_apk)
+                    } else {
+                        stringResource(R.string.action_share_apk_now)
+                    },
                     style = MaterialTheme.typography.labelLarge
                 )
             }
@@ -170,12 +177,12 @@ fun AppDetailBottomSheet(
             ) {
                 Icon(
                     imageVector = Icons.Rounded.WifiTethering,
-                    contentDescription = "Kirim lewat Wi-Fi",
+                    contentDescription = stringResource(R.string.tab_wifi),
                     modifier = Modifier.size(20.dp)
                 )
                 Spacer(modifier = Modifier.width(8.dp))
                 Text(
-                    text = "Kirim via Wi-Fi / Hotspot (QR Code)",
+                    text = stringResource(R.string.action_wifi_share_qr),
                     style = MaterialTheme.typography.labelLarge
                 )
             }
@@ -191,11 +198,11 @@ fun AppDetailBottomSheet(
                 ) {
                     Icon(
                         imageVector = Icons.Rounded.FolderZip,
-                        contentDescription = "Bagikan paket split APK",
+                        contentDescription = stringResource(R.string.action_share_split_bundle),
                         modifier = Modifier.size(18.dp)
                     )
                     Spacer(modifier = Modifier.width(8.dp))
-                    Text("Bagikan Paket Split Lengkap (.apks)")
+                    Text(stringResource(R.string.action_share_split_bundle))
                 }
             }
 
@@ -213,11 +220,11 @@ fun AppDetailBottomSheet(
                 ) {
                     Icon(
                         imageVector = Icons.Rounded.BookmarkAdd,
-                        contentDescription = "Simpan ke File APK",
+                        contentDescription = stringResource(R.string.action_to_library),
                         modifier = Modifier.size(18.dp)
                     )
                     Spacer(modifier = Modifier.width(6.dp))
-                    Text("Ke File APK", maxLines = 1)
+                    Text(stringResource(R.string.action_to_library), maxLines = 1)
                 }
 
                 OutlinedButton(
@@ -230,11 +237,11 @@ fun AppDetailBottomSheet(
                 ) {
                     Icon(
                         imageVector = Icons.Rounded.Download,
-                        contentDescription = "Ekspor APK ke penyimpanan",
+                        contentDescription = stringResource(R.string.action_export_apk),
                         modifier = Modifier.size(18.dp)
                     )
                     Spacer(modifier = Modifier.width(6.dp))
-                    Text("Ekspor .APK", maxLines = 1)
+                    Text(stringResource(R.string.action_export_apk), maxLines = 1)
                 }
             }
         }

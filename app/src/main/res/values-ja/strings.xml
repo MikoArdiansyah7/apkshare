@@ -1,0 +1,113 @@
+<resources>
+    <string name="app_name" translatable="false">KirimAPK</string>
+
+    <!-- Navigation Tabs -->
+    <string name="tab_apps">アプリ</string>
+    <string name="tab_files">APKファイル</string>
+    <string name="tab_wifi">Wi-Fi</string>
+    <string name="tab_info">情報</string>
+
+    <!-- Header & Search -->
+    <string name="apps_header_subtitle">%1$d個のアプリ • 長押しで複数選択</string>
+    <string name="cd_refresh_apps">アプリ一覧を更新</string>
+    <string name="cd_profile_avatar">Khimdev プロフィール</string>
+    <string name="search_apps_hint">アプリ名またはパッケージ名を検索…</string>
+    <string name="cd_search">検索</string>
+    <string name="cd_clear_search">検索をクリア</string>
+
+    <!-- Filters & Sort -->
+    <string name="filter_user_apps">ユーザー</string>
+    <string name="filter_all_apps">すべて (%1$d)</string>
+    <string name="filter_system_apps">システム</string>
+    <string name="sort_name">名前</string>
+    <string name="sort_size">サイズ</string>
+    <string name="sort_updated">更新日</string>
+    <string name="sort_name_full">名前順 (A–Z)</string>
+    <string name="sort_size_full">サイズが大きい順</string>
+    <string name="sort_updated_full">最近更新された順</string>
+    <string name="cd_sort">並び替え</string>
+
+    <!-- Multi-selection & App List -->
+    <string name="selected_count">%1$d件選択中</string>
+    <string name="cd_cancel_selection">選択を解除</string>
+    <string name="action_share">共有</string>
+    <string name="scanning_apps">インストール済みアプリをスキャン中…</string>
+    <string name="msg_no_apps">一致するアプリがありません</string>
+    <string name="msg_no_apps_hint">検索キーワードを変更するか、「すべて」フィルターを選択してください。</string>
+    <string name="badge_split">SPLIT</string>
+    <string name="cd_app_icon">%1$s のアプリアイコン</string>
+    <string name="cd_selected">選択済み</string>
+    <string name="cd_share_app">%1$s を共有</string>
+
+    <!-- App Detail Sheet -->
+    <string name="label_version">バージョン</string>
+    <string name="label_size">サイズ</string>
+    <string name="label_updated">更新日</string>
+    <string name="split_apk_notice">このアプリは%1$d個のSplit APKを使用しています。ベース.apkのみ、または完全な.apksバンドルとして共有できます。</string>
+    <string name="action_share_base_apk">ベースAPK (.apk) を共有</string>
+    <string name="action_share_apk_now">今すぐAPKを共有</string>
+    <string name="action_wifi_share_qr">Wi-Fi / ホットスポットで送信 (QRコード)</string>
+    <string name="action_share_split_bundle">完全なSplitバンドル (.apks) を共有</string>
+    <string name="action_to_library">ライブラリへ保存</string>
+    <string name="action_export_apk">.APK を書き出す</string>
+
+    <!-- Saved Files Tab -->
+    <string name="files_title">APKファイルライブラリ</string>
+    <string name="files_subtitle">端末内の既存.apkファイルをインポートするか、抽出したAPKを管理します。</string>
+    <string name="action_pick_apk">端末から .APK ファイルを選択</string>
+    <string name="msg_no_saved_apks">保存されたAPKファイルはありません</string>
+    <string name="msg_no_saved_apks_hint">「アプリ」タブから抽出するか、端末から.apkファイルを選択してください。</string>
+    <string name="action_export">書き出し</string>
+    <string name="cd_delete_file">%1$s を削除</string>
+
+    <!-- Wi-Fi Tab -->
+    <string name="wifi_idle_title">受信アプリ不要でAPKを送信</string>
+    <string name="wifi_idle_subtitle">同じWi-Fiまたはテザリング接続で、ブラウザとQRコードを使って友だちのスマホへAPKを共有できます。</string>
+    <string name="wifi_step_1">両方の端末を同じWi-Fiまたはテザリングに接続します。</string>
+    <string name="wifi_step_2">一覧からアプリを選ぶか、.APKファイルを選択します。</string>
+    <string name="wifi_step_3">受信側の端末でQRコードを読み取り、「Unduh APK」をタップします。</string>
+    <string name="action_choose_from_apps">アプリ一覧から選択</string>
+    <string name="action_choose_local_apk">ローカルの .APK を選択</string>
+    <string name="wifi_active_title">Wi-Fiサーバー稼働中</string>
+    <string name="wifi_active_stats">%1$d件準備完了 • %2$d回ダウンロード</string>
+    <string name="wifi_scan_qr_title">受信側の端末でQRをスキャン</string>
+    <string name="wifi_or_open_link">またはブラウザでこのURLを開いてください:</string>
+    <string name="action_copy_link">リンクをコピー</string>
+    <string name="action_stop_server">停止</string>
+    <string name="wifi_shared_list_title">共有中のAPK一覧</string>
+    <string name="wifi_error_title">Wi-Fiサーバーの起動に失敗しました</string>
+    <string name="action_reset">リセット</string>
+    <string name="msg_link_copied">リンクをコピーしました: %1$s</string>
+
+    <!-- Info & Language Screen -->
+    <string name="info_app_desc">Share SheetやWi-Fiホットスポット経由でAPKファイルを簡単に抽出・共有できる軽量アプリです。</string>
+    <string name="language_card_title">アプリの言語</string>
+    <string name="language_system">システム設定</string>
+    <string name="msg_language_changed">言語を %1$s に変更しました</string>
+    <string name="info_bug_title">バグ報告・サポート</string>
+    <string name="info_bug_email_label">バグ報告メール</string>
+    <string name="action_send_bug_email">メールでバグを報告</string>
+    <string name="chooser_send_email">Khimdev にメールを送信</string>
+    <string name="info_github_title">GitHub リポジトリ・プロフィール</string>
+    <string name="label_developer">開発者</string>
+    <string name="label_github">GitHub</string>
+    <string name="msg_email_copied">メールアドレスをコピーしました: %1$s</string>
+    <string name="msg_no_email_app_copied">メールアプリが見つからないためコピーしました: %1$s</string>
+    <string name="msg_github_copied">GitHubリンクをコピーしました</string>
+
+    <!-- ViewModel & System Messages -->
+    <string name="msg_no_share_receiver">共有先のアプリが見つかりません</string>
+    <string name="msg_extract_failed">%1$s の抽出に失敗しました: %2$s</string>
+    <string name="msg_prepare_failed">APKファイルの準備に失敗しました: %1$s</string>
+    <string name="msg_file_saved">%1$s を保存しました</string>
+    <string name="msg_save_failed">ファイルの保存に失敗しました: %1$s</string>
+    <string name="msg_saved_to_library">%1$s をAPKファイルタブに保存しました</string>
+    <string name="msg_save_library_failed">ライブラリへの保存に失敗しました: %1$s</string>
+    <string name="msg_imported_ready">%1$s を共有する準備ができました</string>
+    <string name="msg_import_unreadable">APKファイルを読み込めません</string>
+    <string name="msg_import_failed">APKファイルのインポートに失敗しました: %1$s</string>
+    <string name="msg_file_deleted">%1$s を削除しました</string>
+    <string name="msg_wifi_start_failed">Wi-Fiサーバーの起動に失敗しました: %1$s</string>
+    <string name="share_title_single">%1$s を共有</string>
+    <string name="share_title_multiple">%1$d個のAPKを共有</string>
+</resources>

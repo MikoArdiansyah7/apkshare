@@ -50,6 +50,7 @@ import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
@@ -59,8 +60,10 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
@@ -75,6 +78,7 @@ import com.example.ui.screens.InfoTabScreen
 import com.example.ui.screens.SavedFilesTabScreen
 import com.example.ui.screens.WifiShareTabScreen
 import com.example.ui.theme.KirimApkTheme
+import com.example.ui.util.createLocalizedContext
 import kotlinx.coroutines.launch
 
 class MainActivity : ComponentActivity() {
@@ -96,11 +100,15 @@ class MainActivity : ComponentActivity() {
 fun KirimApkApp(
     viewModel: KirimApkViewModel = viewModel()
 ) {
-    val context = LocalContext.current
+    val activityContext = LocalContext.current
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
     val filteredApps by viewModel.filteredApps.collectAsStateWithLifecycle()
     val savedApks by viewModel.savedApks.collectAsStateWithLifecycle()
     val wifiState by viewModel.wifiState.collectAsStateWithLifecycle()
+
+    val localizedContext = remember(activityContext, uiState.language) {
+        createLocalizedContext(activityContext, uiState.language)
+    }
 
     val snackbarHostState = remember { SnackbarHostState() }
     val coroutineScope = rememberCoroutineScope()
@@ -121,7 +129,7 @@ fun KirimApkApp(
         }
     }
 
-    LaunchedEffect(Unit) {
+    LaunchedEffect(localizedContext) {
         viewModel.events.collect { event ->
             when (event) {
                 is UiEvent.ShareUris -> {
@@ -144,9 +152,9 @@ fun KirimApkApp(
                         }
                     }
                     runCatching {
-                        context.startActivity(Intent.createChooser(shareIntent, event.title))
+                        activityContext.startActivity(Intent.createChooser(shareIntent, event.title))
                     }.onFailure {
-                        snackbarHostState.showSnackbar("Tidak ada aplikasi penerima yang tersedia")
+                        snackbarHostState.showSnackbar(localizedContext.getString(R.string.msg_no_share_receiver))
                     }
                 }
 
@@ -161,7 +169,6 @@ fun KirimApkApp(
         }
     }
 
-    // BackHandler for custom tab / multi-select navigation state
     BackHandler(enabled = uiState.selectedPackages.isNotEmpty() || uiState.activeTab != MainTab.APPS) {
         if (uiState.selectedPackages.isNotEmpty()) {
             viewModel.clearSelection()
@@ -172,294 +179,302 @@ fun KirimApkApp(
 
     val isWifiRunning = wifiState is WifiServerState.Running
 
-    Box(modifier = Modifier.fillMaxSize()) {
-        // Sharp, unblurred Nagisa wallpaper across the full screen
-        CrispWallpaperBackground()
+    CompositionLocalProvider(
+        LocalContext provides localizedContext,
+        LocalConfiguration provides localizedContext.resources.configuration
+    ) {
+        Box(modifier = Modifier.fillMaxSize()) {
+            CrispWallpaperBackground()
 
-        BoxWithConstraints(modifier = Modifier.fillMaxSize()) {
-            val useRail = maxWidth >= 600.dp
+            BoxWithConstraints(modifier = Modifier.fillMaxSize()) {
+                val useRail = maxWidth >= 600.dp
 
-            Scaffold(
-                containerColor = Color.Transparent,
-                snackbarHost = { SnackbarHost(hostState = snackbarHostState) },
-                contentWindowInsets = WindowInsets.safeDrawing,
-                bottomBar = {
-                    if (!useRail) {
-                        val navItemColors = NavigationBarItemDefaults.colors(
-                            selectedIconColor = MaterialTheme.colorScheme.primary,
-                            selectedTextColor = MaterialTheme.colorScheme.primary,
-                            indicatorColor = Color(0x454BE0B0),
-                            unselectedIconColor = MaterialTheme.colorScheme.onSurfaceVariant,
-                            unselectedTextColor = MaterialTheme.colorScheme.onSurfaceVariant
-                        )
-                        Box(
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .clip(RoundedCornerShape(topStart = 24.dp, topEnd = 24.dp))
-                                .background(Color(0x6E0A1017))
-                                .border(
-                                    width = 1.dp,
-                                    brush = Brush.verticalGradient(
-                                        listOf(
-                                            Color.White.copy(alpha = 0.42f),
-                                            Color.Transparent
-                                        )
-                                    ),
-                                    shape = RoundedCornerShape(topStart = 24.dp, topEnd = 24.dp)
-                                )
-                        ) {
-                            NavigationBar(
-                                containerColor = Color.Transparent,
-                                windowInsets = WindowInsets.navigationBars
+                Scaffold(
+                    containerColor = Color.Transparent,
+                    snackbarHost = { SnackbarHost(hostState = snackbarHostState) },
+                    contentWindowInsets = WindowInsets.safeDrawing,
+                    bottomBar = {
+                        if (!useRail) {
+                            val navItemColors = NavigationBarItemDefaults.colors(
+                                selectedIconColor = MaterialTheme.colorScheme.primary,
+                                selectedTextColor = MaterialTheme.colorScheme.primary,
+                                indicatorColor = Color(0x454BE0B0),
+                                unselectedIconColor = MaterialTheme.colorScheme.onSurfaceVariant,
+                                unselectedTextColor = MaterialTheme.colorScheme.onSurfaceVariant
+                            )
+                            Box(
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .clip(RoundedCornerShape(topStart = 24.dp, topEnd = 24.dp))
+                                    .background(Color(0x6E0A1017))
+                                    .border(
+                                        width = 1.dp,
+                                        brush = Brush.verticalGradient(
+                                            listOf(
+                                                Color.White.copy(alpha = 0.42f),
+                                                Color.Transparent
+                                            )
+                                        ),
+                                        shape = RoundedCornerShape(topStart = 24.dp, topEnd = 24.dp)
+                                    )
                             ) {
-                                NavigationBarItem(
-                                    selected = uiState.activeTab == MainTab.APPS,
-                                    onClick = { viewModel.selectTab(MainTab.APPS) },
-                                    colors = navItemColors,
-                                    icon = {
-                                        Icon(
-                                            imageVector = if (uiState.activeTab == MainTab.APPS) Icons.Rounded.Apps else Icons.Outlined.Apps,
-                                            contentDescription = "Tab Aplikasi"
-                                        )
-                                    },
-                                    label = { Text("Aplikasi") },
-                                    modifier = Modifier.testTag("nav_apps")
-                                )
-                                NavigationBarItem(
-                                    selected = uiState.activeTab == MainTab.FILES,
-                                    onClick = { viewModel.selectTab(MainTab.FILES) },
-                                    colors = navItemColors,
-                                    icon = {
-                                        BadgedBox(
-                                            badge = {
-                                                if (savedApks.isNotEmpty()) {
-                                                    Badge { Text("${savedApks.size}") }
-                                                }
-                                            }
-                                        ) {
+                                NavigationBar(
+                                    containerColor = Color.Transparent,
+                                    windowInsets = WindowInsets.navigationBars
+                                ) {
+                                    NavigationBarItem(
+                                        selected = uiState.activeTab == MainTab.APPS,
+                                        onClick = { viewModel.selectTab(MainTab.APPS) },
+                                        colors = navItemColors,
+                                        icon = {
                                             Icon(
-                                                imageVector = if (uiState.activeTab == MainTab.FILES) Icons.Rounded.FolderZip else Icons.Outlined.FolderZip,
-                                                contentDescription = "Tab File APK"
+                                                imageVector = if (uiState.activeTab == MainTab.APPS) Icons.Rounded.Apps else Icons.Outlined.Apps,
+                                                contentDescription = stringResource(R.string.tab_apps)
                                             )
-                                        }
-                                    },
-                                    label = { Text("File APK") },
-                                    modifier = Modifier.testTag("nav_files")
-                                )
-                                NavigationBarItem(
-                                    selected = uiState.activeTab == MainTab.WIFI,
-                                    onClick = { viewModel.selectTab(MainTab.WIFI) },
-                                    colors = navItemColors,
-                                    icon = {
-                                        BadgedBox(
-                                            badge = {
-                                                if (isWifiRunning) {
-                                                    Badge(containerColor = MaterialTheme.colorScheme.primary)
+                                        },
+                                        label = { Text(stringResource(R.string.tab_apps)) },
+                                        modifier = Modifier.testTag("nav_apps")
+                                    )
+                                    NavigationBarItem(
+                                        selected = uiState.activeTab == MainTab.FILES,
+                                        onClick = { viewModel.selectTab(MainTab.FILES) },
+                                        colors = navItemColors,
+                                        icon = {
+                                            BadgedBox(
+                                                badge = {
+                                                    if (savedApks.isNotEmpty()) {
+                                                        Badge { Text("${savedApks.size}") }
+                                                    }
                                                 }
+                                            ) {
+                                                Icon(
+                                                    imageVector = if (uiState.activeTab == MainTab.FILES) Icons.Rounded.FolderZip else Icons.Outlined.FolderZip,
+                                                    contentDescription = stringResource(R.string.tab_files)
+                                                )
                                             }
-                                        ) {
+                                        },
+                                        label = { Text(stringResource(R.string.tab_files)) },
+                                        modifier = Modifier.testTag("nav_files")
+                                    )
+                                    NavigationBarItem(
+                                        selected = uiState.activeTab == MainTab.WIFI,
+                                        onClick = { viewModel.selectTab(MainTab.WIFI) },
+                                        colors = navItemColors,
+                                        icon = {
+                                            BadgedBox(
+                                                badge = {
+                                                    if (isWifiRunning) {
+                                                        Badge(containerColor = MaterialTheme.colorScheme.primary)
+                                                    }
+                                                }
+                                            ) {
+                                                Icon(
+                                                    imageVector = if (uiState.activeTab == MainTab.WIFI) Icons.Rounded.WifiTethering else Icons.Outlined.WifiTethering,
+                                                    contentDescription = stringResource(R.string.tab_wifi)
+                                                )
+                                            }
+                                        },
+                                        label = { Text(stringResource(R.string.tab_wifi)) },
+                                        modifier = Modifier.testTag("nav_wifi")
+                                    )
+                                    NavigationBarItem(
+                                        selected = uiState.activeTab == MainTab.INFO,
+                                        onClick = { viewModel.selectTab(MainTab.INFO) },
+                                        colors = navItemColors,
+                                        icon = {
                                             Icon(
-                                                imageVector = if (uiState.activeTab == MainTab.WIFI) Icons.Rounded.WifiTethering else Icons.Outlined.WifiTethering,
-                                                contentDescription = "Tab Kirim Wi-Fi"
+                                                imageVector = if (uiState.activeTab == MainTab.INFO) Icons.Rounded.Info else Icons.Outlined.Info,
+                                                contentDescription = stringResource(R.string.tab_info)
                                             )
-                                        }
-                                    },
-                                    label = { Text("Wi-Fi") },
-                                    modifier = Modifier.testTag("nav_wifi")
-                                )
-                                NavigationBarItem(
-                                    selected = uiState.activeTab == MainTab.INFO,
-                                    onClick = { viewModel.selectTab(MainTab.INFO) },
-                                    colors = navItemColors,
-                                    icon = {
-                                        Icon(
-                                            imageVector = if (uiState.activeTab == MainTab.INFO) Icons.Rounded.Info else Icons.Outlined.Info,
-                                            contentDescription = "Tab Info Khimdev"
-                                        )
-                                    },
-                                    label = { Text("Info") },
-                                    modifier = Modifier.testTag("nav_info")
-                                )
+                                        },
+                                        label = { Text(stringResource(R.string.tab_info)) },
+                                        modifier = Modifier.testTag("nav_info")
+                                    )
+                                }
                             }
                         }
                     }
-                }
-            ) { innerPadding ->
-                Row(
-                    modifier = Modifier
-                        .fillMaxSize()
-                        .padding(innerPadding)
-                ) {
-                    if (useRail) {
-                        val railColors = NavigationRailItemDefaults.colors(
-                            selectedIconColor = MaterialTheme.colorScheme.primary,
-                            selectedTextColor = MaterialTheme.colorScheme.primary,
-                            indicatorColor = Color(0x454BE0B0),
-                            unselectedIconColor = MaterialTheme.colorScheme.onSurfaceVariant,
-                            unselectedTextColor = MaterialTheme.colorScheme.onSurfaceVariant
-                        )
-                        NavigationRail(
-                            containerColor = Color(0x6E0A1017),
-                            modifier = Modifier.fillMaxHeight()
-                        ) {
-                            Spacer(modifier = Modifier.weight(0.1f))
-                            NavigationRailItem(
-                                selected = uiState.activeTab == MainTab.APPS,
-                                onClick = { viewModel.selectTab(MainTab.APPS) },
-                                colors = railColors,
-                                icon = {
-                                    Icon(
-                                        imageVector = if (uiState.activeTab == MainTab.APPS) Icons.Rounded.Apps else Icons.Outlined.Apps,
-                                        contentDescription = "Tab Aplikasi"
-                                    )
-                                },
-                                label = { Text("Aplikasi") },
-                                modifier = Modifier.testTag("rail_apps")
-                            )
-                            NavigationRailItem(
-                                selected = uiState.activeTab == MainTab.FILES,
-                                onClick = { viewModel.selectTab(MainTab.FILES) },
-                                colors = railColors,
-                                icon = {
-                                    Icon(
-                                        imageVector = if (uiState.activeTab == MainTab.FILES) Icons.Rounded.FolderZip else Icons.Outlined.FolderZip,
-                                        contentDescription = "Tab File APK"
-                                    )
-                                },
-                                label = { Text("File APK") },
-                                modifier = Modifier.testTag("rail_files")
-                            )
-                            NavigationRailItem(
-                                selected = uiState.activeTab == MainTab.WIFI,
-                                onClick = { viewModel.selectTab(MainTab.WIFI) },
-                                colors = railColors,
-                                icon = {
-                                    Icon(
-                                        imageVector = if (uiState.activeTab == MainTab.WIFI) Icons.Rounded.WifiTethering else Icons.Outlined.WifiTethering,
-                                        contentDescription = "Tab Kirim Wi-Fi"
-                                    )
-                                },
-                                label = { Text("Wi-Fi") },
-                                modifier = Modifier.testTag("rail_wifi")
-                            )
-                            NavigationRailItem(
-                                selected = uiState.activeTab == MainTab.INFO,
-                                onClick = { viewModel.selectTab(MainTab.INFO) },
-                                colors = railColors,
-                                icon = {
-                                    Icon(
-                                        imageVector = if (uiState.activeTab == MainTab.INFO) Icons.Rounded.Info else Icons.Outlined.Info,
-                                        contentDescription = "Tab Info Khimdev"
-                                    )
-                                },
-                                label = { Text("Info") },
-                                modifier = Modifier.testTag("rail_info")
-                            )
-                            Spacer(modifier = Modifier.weight(1f))
-                        }
-                    }
-
-                    Box(
+                ) { innerPadding ->
+                    Row(
                         modifier = Modifier
-                            .weight(1f)
-                            .fillMaxHeight(),
-                        contentAlignment = Alignment.TopCenter
-                    ) {
-                        val contentModifier = Modifier
                             .fillMaxSize()
-                            .widthIn(max = 900.dp)
-
-                        when (uiState.activeTab) {
-                            MainTab.APPS -> AppsTabScreen(
-                                uiState = uiState,
-                                apps = filteredApps,
-                                loadIcon = { pkg -> viewModel.loadIcon(pkg) },
-                                onSearchChange = viewModel::updateSearchQuery,
-                                onFilterChange = viewModel::updateFilter,
-                                onSortChange = viewModel::updateSort,
-                                onRefresh = viewModel::refreshInstalledApps,
-                                onOpenInfo = { viewModel.selectTab(MainTab.INFO) },
-                                onAppClick = { app -> viewModel.inspectApp(app) },
-                                onAppLongClick = { app -> viewModel.toggleSelection(app.packageName) },
-                                onQuickShareClick = { app -> viewModel.shareInstalledApp(app, asBundle = false) },
-                                onClearSelection = viewModel::clearSelection,
-                                onShareSelected = viewModel::shareSelectedApps,
-                                onWifiShareSelected = viewModel::startWifiShareForSelectedApps,
-                                modifier = contentModifier
+                            .padding(innerPadding)
+                    ) {
+                        if (useRail) {
+                            val railColors = NavigationRailItemDefaults.colors(
+                                selectedIconColor = MaterialTheme.colorScheme.primary,
+                                selectedTextColor = MaterialTheme.colorScheme.primary,
+                                indicatorColor = Color(0x454BE0B0),
+                                unselectedIconColor = MaterialTheme.colorScheme.onSurfaceVariant,
+                                unselectedTextColor = MaterialTheme.colorScheme.onSurfaceVariant
                             )
-
-                            MainTab.FILES -> SavedFilesTabScreen(
-                                savedApks = savedApks,
-                                onPickApkFromDevice = {
-                                    openApkLauncher.launch(
-                                        arrayOf(
-                                            "application/vnd.android.package-archive",
-                                            "application/octet-stream",
-                                            "*/*"
+                            NavigationRail(
+                                containerColor = Color(0x6E0A1017),
+                                modifier = Modifier.fillMaxHeight()
+                            ) {
+                                Spacer(modifier = Modifier.weight(0.1f))
+                                NavigationRailItem(
+                                    selected = uiState.activeTab == MainTab.APPS,
+                                    onClick = { viewModel.selectTab(MainTab.APPS) },
+                                    colors = railColors,
+                                    icon = {
+                                        Icon(
+                                            imageVector = if (uiState.activeTab == MainTab.APPS) Icons.Rounded.Apps else Icons.Outlined.Apps,
+                                            contentDescription = stringResource(R.string.tab_apps)
                                         )
-                                    )
-                                },
-                                onShareSavedApk = viewModel::shareSavedApk,
-                                onWifiShareSavedApk = viewModel::startWifiShareForSavedApk,
-                                onExportSavedApk = viewModel::saveExistingApkToDownloads,
-                                onDeleteSavedApk = viewModel::deleteSavedApk,
-                                modifier = contentModifier
-                            )
-
-                            MainTab.WIFI -> WifiShareTabScreen(
-                                wifiState = wifiState,
-                                onStopServer = viewModel::stopWifiServer,
-                                onGoToApps = { viewModel.selectTab(MainTab.APPS) },
-                                onPickApkFile = {
-                                    openApkLauncher.launch(
-                                        arrayOf(
-                                            "application/vnd.android.package-archive",
-                                            "application/octet-stream",
-                                            "*/*"
+                                    },
+                                    label = { Text(stringResource(R.string.tab_apps)) },
+                                    modifier = Modifier.testTag("rail_apps")
+                                )
+                                NavigationRailItem(
+                                    selected = uiState.activeTab == MainTab.FILES,
+                                    onClick = { viewModel.selectTab(MainTab.FILES) },
+                                    colors = railColors,
+                                    icon = {
+                                        Icon(
+                                            imageVector = if (uiState.activeTab == MainTab.FILES) Icons.Rounded.FolderZip else Icons.Outlined.FolderZip,
+                                            contentDescription = stringResource(R.string.tab_files)
                                         )
-                                    )
-                                    viewModel.selectTab(MainTab.FILES)
-                                },
-                                onCopyUrlSuccess = { msg ->
-                                    coroutineScope.launch { snackbarHostState.showSnackbar(msg) }
-                                },
-                                modifier = contentModifier
-                            )
-
-                            MainTab.INFO -> InfoTabScreen(
-                                onShowMessage = { msg ->
-                                    coroutineScope.launch { snackbarHostState.showSnackbar(msg) }
-                                },
-                                modifier = contentModifier
-                            )
+                                    },
+                                    label = { Text(stringResource(R.string.tab_files)) },
+                                    modifier = Modifier.testTag("rail_files")
+                                )
+                                NavigationRailItem(
+                                    selected = uiState.activeTab == MainTab.WIFI,
+                                    onClick = { viewModel.selectTab(MainTab.WIFI) },
+                                    colors = railColors,
+                                    icon = {
+                                        Icon(
+                                            imageVector = if (uiState.activeTab == MainTab.WIFI) Icons.Rounded.WifiTethering else Icons.Outlined.WifiTethering,
+                                            contentDescription = stringResource(R.string.tab_wifi)
+                                        )
+                                    },
+                                    label = { Text(stringResource(R.string.tab_wifi)) },
+                                    modifier = Modifier.testTag("rail_wifi")
+                                )
+                                NavigationRailItem(
+                                    selected = uiState.activeTab == MainTab.INFO,
+                                    onClick = { viewModel.selectTab(MainTab.INFO) },
+                                    colors = railColors,
+                                    icon = {
+                                        Icon(
+                                            imageVector = if (uiState.activeTab == MainTab.INFO) Icons.Rounded.Info else Icons.Outlined.Info,
+                                            contentDescription = stringResource(R.string.tab_info)
+                                        )
+                                    },
+                                    label = { Text(stringResource(R.string.tab_info)) },
+                                    modifier = Modifier.testTag("rail_info")
+                                )
+                                Spacer(modifier = Modifier.weight(1f))
+                            }
                         }
 
-                        if (uiState.isBusy) {
-                            Surface(
-                                color = Color.Black.copy(alpha = 0.35f),
-                                modifier = Modifier.fillMaxSize()
-                            ) {
-                                Box(contentAlignment = Alignment.Center) {
-                                    CircularProgressIndicator()
+                        Box(
+                            modifier = Modifier
+                                .weight(1f)
+                                .fillMaxHeight(),
+                            contentAlignment = Alignment.TopCenter
+                        ) {
+                            val contentModifier = Modifier
+                                .fillMaxSize()
+                                .widthIn(max = 900.dp)
+
+                            when (uiState.activeTab) {
+                                MainTab.APPS -> AppsTabScreen(
+                                    uiState = uiState,
+                                    apps = filteredApps,
+                                    loadIcon = { pkg -> viewModel.loadIcon(pkg) },
+                                    onSearchChange = viewModel::updateSearchQuery,
+                                    onFilterChange = viewModel::updateFilter,
+                                    onSortChange = viewModel::updateSort,
+                                    onLanguageChange = viewModel::setLanguage,
+                                    onRefresh = viewModel::refreshInstalledApps,
+                                    onOpenInfo = { viewModel.selectTab(MainTab.INFO) },
+                                    onAppClick = { app -> viewModel.inspectApp(app) },
+                                    onAppLongClick = { app -> viewModel.toggleSelection(app.packageName) },
+                                    onQuickShareClick = { app -> viewModel.shareInstalledApp(app, asBundle = false) },
+                                    onClearSelection = viewModel::clearSelection,
+                                    onShareSelected = viewModel::shareSelectedApps,
+                                    onWifiShareSelected = viewModel::startWifiShareForSelectedApps,
+                                    modifier = contentModifier
+                                )
+
+                                MainTab.FILES -> SavedFilesTabScreen(
+                                    savedApks = savedApks,
+                                    onPickApkFromDevice = {
+                                        openApkLauncher.launch(
+                                            arrayOf(
+                                                "application/vnd.android.package-archive",
+                                                "application/octet-stream",
+                                                "*/*"
+                                            )
+                                        )
+                                    },
+                                    onShareSavedApk = viewModel::shareSavedApk,
+                                    onWifiShareSavedApk = viewModel::startWifiShareForSavedApk,
+                                    onExportSavedApk = viewModel::saveExistingApkToDownloads,
+                                    onDeleteSavedApk = viewModel::deleteSavedApk,
+                                    modifier = contentModifier
+                                )
+
+                                MainTab.WIFI -> WifiShareTabScreen(
+                                    wifiState = wifiState,
+                                    onStopServer = viewModel::stopWifiServer,
+                                    onGoToApps = { viewModel.selectTab(MainTab.APPS) },
+                                    onPickApkFile = {
+                                        openApkLauncher.launch(
+                                            arrayOf(
+                                                "application/vnd.android.package-archive",
+                                                "application/octet-stream",
+                                                "*/*"
+                                            )
+                                        )
+                                        viewModel.selectTab(MainTab.FILES)
+                                    },
+                                    onCopyUrlSuccess = { msg ->
+                                        coroutineScope.launch { snackbarHostState.showSnackbar(msg) }
+                                    },
+                                    modifier = contentModifier
+                                )
+
+                                MainTab.INFO -> InfoTabScreen(
+                                    currentLanguage = uiState.language,
+                                    onLanguageChange = viewModel::setLanguage,
+                                    onLaunchIntent = { intent -> activityContext.startActivity(intent) },
+                                    onShowMessage = { msg ->
+                                        coroutineScope.launch { snackbarHostState.showSnackbar(msg) }
+                                    },
+                                    modifier = contentModifier
+                                )
+                            }
+
+                            if (uiState.isBusy) {
+                                Surface(
+                                    color = Color.Black.copy(alpha = 0.35f),
+                                    modifier = Modifier.fillMaxSize()
+                                ) {
+                                    Box(contentAlignment = Alignment.Center) {
+                                        CircularProgressIndicator()
+                                    }
                                 }
                             }
                         }
                     }
                 }
             }
-        }
-    }
 
-    val inspected = uiState.inspectedApp
-    if (inspected != null) {
-        AppDetailBottomSheet(
-            app = inspected,
-            loadIcon = { pkg -> viewModel.loadIcon(pkg) },
-            onDismiss = { viewModel.inspectApp(null) },
-            onShareApk = { app, asBundle -> viewModel.shareInstalledApp(app, asBundle) },
-            onWifiShare = { app, asBundle -> viewModel.startWifiShareForApp(app, asBundle) },
-            onSaveToDownloads = { app, asBundle -> viewModel.saveAppToDownloads(app, asBundle) },
-            onSaveToLibrary = { app -> viewModel.extractToLibraryOnly(app) }
-        )
+            val inspected = uiState.inspectedApp
+            if (inspected != null) {
+                AppDetailBottomSheet(
+                    app = inspected,
+                    loadIcon = { pkg -> viewModel.loadIcon(pkg) },
+                    onDismiss = { viewModel.inspectApp(null) },
+                    onShareApk = { app, asBundle -> viewModel.shareInstalledApp(app, asBundle) },
+                    onWifiShare = { app, asBundle -> viewModel.startWifiShareForApp(app, asBundle) },
+                    onSaveToDownloads = { app, asBundle -> viewModel.saveAppToDownloads(app, asBundle) },
+                    onSaveToLibrary = { app -> viewModel.extractToLibraryOnly(app) }
+                )
+            }
+        }
     }
 }

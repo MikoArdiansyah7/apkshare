@@ -38,9 +38,11 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import com.example.R
 import com.example.model.SavedApkFile
 import com.example.ui.components.LiquidGlassPanel
 import com.example.ui.theme.MonoCodeStyle
@@ -70,12 +72,12 @@ fun SavedFilesTabScreen(
                 verticalArrangement = Arrangement.spacedBy(10.dp)
             ) {
                 Text(
-                    text = "Pustaka File APK",
+                    text = stringResource(R.string.files_title),
                     style = MaterialTheme.typography.headlineSmall,
                     color = MaterialTheme.colorScheme.onSurface
                 )
                 Text(
-                    text = "Impor file .apk yang sudah ada di penyimpanan Anda atau kelola APK yang sudah diekstrak.",
+                    text = stringResource(R.string.files_subtitle),
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
@@ -89,11 +91,11 @@ fun SavedFilesTabScreen(
                 ) {
                     Icon(
                         imageVector = Icons.Rounded.FolderOpen,
-                        contentDescription = "Pilih file APK",
+                        contentDescription = stringResource(R.string.action_pick_apk),
                         modifier = Modifier.size(20.dp)
                     )
                     Spacer(modifier = Modifier.width(8.dp))
-                    Text("Pilih File .APK dari Perangkat")
+                    Text(stringResource(R.string.action_pick_apk))
                 }
             }
         }
@@ -113,16 +115,16 @@ fun SavedFilesTabScreen(
                     ) {
                         Icon(
                             imageVector = Icons.Rounded.FolderZip,
-                            contentDescription = "Belum ada file APK",
+                            contentDescription = stringResource(R.string.msg_no_saved_apks),
                             tint = MaterialTheme.colorScheme.primary,
                             modifier = Modifier.size(52.dp)
                         )
                         Text(
-                            text = "Belum ada file APK tersimpan",
+                            text = stringResource(R.string.msg_no_saved_apks),
                             style = MaterialTheme.typography.titleMedium
                         )
                         Text(
-                            text = "Ekstrak aplikasi dari tab Aplikasi atau pilih file .apk dari perangkat Anda.",
+                            text = stringResource(R.string.msg_no_saved_apks_hint),
                             style = MaterialTheme.typography.bodyMedium,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                             textAlign = TextAlign.Center
@@ -178,7 +180,7 @@ private fun SavedApkCard(
                     Box(contentAlignment = Alignment.Center) {
                         Icon(
                             imageVector = if (item.isBundle) Icons.Rounded.FolderZip else Icons.Rounded.Android,
-                            contentDescription = "Ikon file APK",
+                            contentDescription = item.displayName,
                             tint = Color.White
                         )
                     }
@@ -212,7 +214,7 @@ private fun SavedApkCard(
                 ) {
                     Icon(
                         imageVector = Icons.Rounded.DeleteOutline,
-                        contentDescription = "Hapus ${item.fileName}",
+                        contentDescription = stringResource(R.string.cd_delete_file, item.fileName),
                         tint = MaterialTheme.colorScheme.error
                     )
                 }
@@ -232,11 +234,11 @@ private fun SavedApkCard(
                 ) {
                     Icon(
                         imageVector = Icons.Rounded.Share,
-                        contentDescription = "Bagikan",
+                        contentDescription = stringResource(R.string.action_share),
                         modifier = Modifier.size(18.dp)
                     )
                     Spacer(modifier = Modifier.width(6.dp))
-                    Text("Bagikan")
+                    Text(stringResource(R.string.action_share))
                 }
 
                 FilledTonalIconButton(
@@ -251,7 +253,7 @@ private fun SavedApkCard(
                 ) {
                     Icon(
                         imageVector = Icons.Rounded.WifiTethering,
-                        contentDescription = "Kirim lewat Wi-Fi"
+                        contentDescription = stringResource(R.string.tab_wifi)
                     )
                 }
 
@@ -264,11 +266,11 @@ private fun SavedApkCard(
                 ) {
                     Icon(
                         imageVector = Icons.Rounded.Download,
-                        contentDescription = "Simpan ke Unduhan",
+                        contentDescription = stringResource(R.string.action_export),
                         modifier = Modifier.size(18.dp)
                     )
                     Spacer(modifier = Modifier.width(4.dp))
-                    Text("Ekspor")
+                    Text(stringResource(R.string.action_export))
                 }
             }
         }

@@ -1,0 +1,113 @@
+<resources>
+    <string name="app_name" translatable="false">KirimAPK</string>
+
+    <!-- Navigation Tabs -->
+    <string name="tab_apps">Apps</string>
+    <string name="tab_files">APK Files</string>
+    <string name="tab_wifi">Wi-Fi</string>
+    <string name="tab_info">Info</string>
+
+    <!-- Header & Search -->
+    <string name="apps_header_subtitle">%1$d apps • Hold to select multiple</string>
+    <string name="cd_refresh_apps">Refresh app list</string>
+    <string name="cd_profile_avatar">Khimdev Profile</string>
+    <string name="search_apps_hint">Search apps or package name…</string>
+    <string name="cd_search">Search</string>
+    <string name="cd_clear_search">Clear search</string>
+
+    <!-- Filters & Sort -->
+    <string name="filter_user_apps">User</string>
+    <string name="filter_all_apps">All (%1$d)</string>
+    <string name="filter_system_apps">System</string>
+    <string name="sort_name">Name</string>
+    <string name="sort_size">Size</string>
+    <string name="sort_updated">Recent</string>
+    <string name="sort_name_full">Name (A–Z)</string>
+    <string name="sort_size_full">Largest Size</string>
+    <string name="sort_updated_full">Recently Updated</string>
+    <string name="cd_sort">Sort</string>
+
+    <!-- Multi-selection & App List -->
+    <string name="selected_count">%1$d selected</string>
+    <string name="cd_cancel_selection">Cancel selection</string>
+    <string name="action_share">Share</string>
+    <string name="scanning_apps">Scanning installed apps…</string>
+    <string name="msg_no_apps">No matching apps found</string>
+    <string name="msg_no_apps_hint">Try changing your search query or select the All filter.</string>
+    <string name="badge_split">SPLIT</string>
+    <string name="cd_app_icon">%1$s app icon</string>
+    <string name="cd_selected">Selected</string>
+    <string name="cd_share_app">Share %1$s</string>
+
+    <!-- App Detail Sheet -->
+    <string name="label_version">Version</string>
+    <string name="label_size">Size</string>
+    <string name="label_updated">Updated</string>
+    <string name="split_apk_notice">This app uses %1$d Split APKs. You can share the base .apk directly or the full .apks bundle.</string>
+    <string name="action_share_base_apk">Share Base APK (.apk)</string>
+    <string name="action_share_apk_now">Share APK Now</string>
+    <string name="action_wifi_share_qr">Send via Wi-Fi / Hotspot (QR Code)</string>
+    <string name="action_share_split_bundle">Share Full Split Bundle (.apks)</string>
+    <string name="action_to_library">Save to Library</string>
+    <string name="action_export_apk">Export .APK</string>
+
+    <!-- Saved Files Tab -->
+    <string name="files_title">APK File Library</string>
+    <string name="files_subtitle">Import existing .apk files from your storage or manage extracted APKs.</string>
+    <string name="action_pick_apk">Pick .APK File from Device</string>
+    <string name="msg_no_saved_apks">No saved APK files yet</string>
+    <string name="msg_no_saved_apks_hint">Extract an app from the Apps tab or pick an .apk file from your device.</string>
+    <string name="action_export">Export</string>
+    <string name="cd_delete_file">Delete %1$s</string>
+
+    <!-- Wi-Fi Tab -->
+    <string name="wifi_idle_title">Send APK Without Receiver App</string>
+    <string name="wifi_idle_subtitle">Share APK files to a friend\'s phone via browser and QR Code over the same Wi-Fi or Hotspot.</string>
+    <string name="wifi_step_1">Connect both phones to the same Wi-Fi or Hotspot.</string>
+    <string name="wifi_step_2">Select apps from the list or pick an .APK file.</string>
+    <string name="wifi_step_3">Scan the QR Code on the receiver phone and tap Download APK.</string>
+    <string name="action_choose_from_apps">Choose from Installed Apps</string>
+    <string name="action_choose_local_apk">Pick Local .APK File</string>
+    <string name="wifi_active_title">Wi-Fi Server Active</string>
+    <string name="wifi_active_stats">%1$d files ready • %2$dx downloaded</string>
+    <string name="wifi_scan_qr_title">Scan QR on Receiver Phone</string>
+    <string name="wifi_or_open_link">Or open this link in a browser:</string>
+    <string name="action_copy_link">Copy Link</string>
+    <string name="action_stop_server">Stop</string>
+    <string name="wifi_shared_list_title">Shared APK List</string>
+    <string name="wifi_error_title">Failed to Start Wi-Fi Server</string>
+    <string name="action_reset">Reset</string>
+    <string name="msg_link_copied">Link copied: %1$s</string>
+
+    <!-- Info & Language Screen -->
+    <string name="info_app_desc">A lightweight app to extract and share APK files directly via Android Share Sheet or Wi-Fi Hotspot.</string>
+    <string name="language_card_title">App Language</string>
+    <string name="language_system">Follow System</string>
+    <string name="msg_language_changed">Language changed to %1$s</string>
+    <string name="info_bug_title">Bug Report &amp; Support</string>
+    <string name="info_bug_email_label">Bug Report Email</string>
+    <string name="action_send_bug_email">Send Bug Report via Email</string>
+    <string name="chooser_send_email">Send Email to Khimdev</string>
+    <string name="info_github_title">GitHub Repository &amp; Profile</string>
+    <string name="label_developer">Developer</string>
+    <string name="label_github">GitHub</string>
+    <string name="msg_email_copied">Email copied: %1$s</string>
+    <string name="msg_no_email_app_copied">No email app found, address copied: %1$s</string>
+    <string name="msg_github_copied">GitHub link copied</string>
+
+    <!-- ViewModel & System Messages -->
+    <string name="msg_no_share_receiver">No receiving app available</string>
+    <string name="msg_extract_failed">Failed to extract %1$s: %2$s</string>
+    <string name="msg_prepare_failed">Failed to prepare APK files: %1$s</string>
+    <string name="msg_file_saved">File %1$s saved successfully</string>
+    <string name="msg_save_failed">Failed to save file: %1$s</string>
+    <string name="msg_saved_to_library">%1$s saved to APK Files tab</string>
+    <string name="msg_save_library_failed">Failed to save to library: %1$s</string>
+    <string name="msg_imported_ready">File %1$s is ready to share</string>
+    <string name="msg_import_unreadable">Unable to read that APK file</string>
+    <string name="msg_import_failed">Failed to import APK file: %1$s</string>
+    <string name="msg_file_deleted">%1$s deleted</string>
+    <string name="msg_wifi_start_failed">Failed to start Wi-Fi server: %1$s</string>
+    <string name="share_title_single">Share %1$s</string>
+    <string name="share_title_multiple">Share %1$d APKs</string>
+</resources>

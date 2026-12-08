@@ -1,12 +1,15 @@
 package com.example.ui
 
 import android.app.Application
+import android.content.Context
 import android.graphics.drawable.Drawable
 import android.net.Uri
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
+import com.example.R
 import com.example.data.ApkRepository
 import com.example.model.AppFilter
+import com.example.model.AppLanguage
 import com.example.model.AppSort
 import com.example.model.InstalledAppInfo
 import com.example.model.MainTab
@@ -14,6 +17,8 @@ import com.example.model.SavedApkFile
 import com.example.model.WifiServerState
 import com.example.model.WifiSharedItem
 import com.example.transfer.WifiShareServer
+import com.example.ui.util.createLocalizedContext
+import com.example.ui.util.getLanguageDisplayName
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharedFlow
@@ -34,6 +39,7 @@ sealed interface UiEvent {
 
 data class KirimApkUiState(
     val activeTab: MainTab = MainTab.APPS,
+    val language: AppLanguage = AppLanguage.SYSTEM,
     val isLoadingApps: Boolean = true,
     val searchQuery: String = "",
     val filter: AppFilter = AppFilter.USER,
@@ -47,14 +53,17 @@ data class KirimApkUiState(
 
 class KirimApkViewModel(application: Application) : AndroidViewModel(application) {
 
+    private val prefs = application.getSharedPreferences("kirimapk_prefs", Context.MODE_PRIVATE)
     private val repository = ApkRepository(application.applicationContext)
     private val wifiServer = WifiShareServer()
+
+    private val initialLanguage = AppLanguage.fromCode(prefs.getString("app_language", null))
 
     private val _allApps = MutableStateFlow<List<InstalledAppInfo>>(emptyList())
     private val _savedApks = MutableStateFlow<List<SavedApkFile>>(emptyList())
     val savedApks: StateFlow<List<SavedApkFile>> = _savedApks.asStateFlow()
 
-    private val _uiState = MutableStateFlow(KirimApkUiState())
+    private val _uiState = MutableStateFlow(KirimApkUiState(language = initialLanguage))
     val uiState: StateFlow<KirimApkUiState> = _uiState.asStateFlow()
 
     val wifiState: StateFlow<WifiServerState> = wifiServer.state
@@ -89,6 +98,19 @@ class KirimApkViewModel(application: Application) : AndroidViewModel(application
     init {
         refreshInstalledApps()
         refreshSavedApks()
+    }
+
+    private fun localizedContext(): Context =
+        createLocalizedContext(getApplication(), _uiState.value.language)
+
+    fun setLanguage(language: AppLanguage) {
+        prefs.edit().putString("app_language", language.code).apply()
+        _uiState.value = _uiState.value.copy(language = language)
+        val ctx = createLocalizedContext(getApplication(), language)
+        val label = getLanguageDisplayName(ctx, language)
+        viewModelScope.launch {
+            _events.emit(UiEvent.ShowMessage(ctx.getString(R.string.msg_language_changed, label)))
+        }
     }
 
     fun selectTab(tab: MainTab) {
@@ -144,6 +166,7 @@ class KirimApkViewModel(application: Application) : AndroidViewModel(application
 
     fun shareInstalledApp(app: InstalledAppInfo, asBundle: Boolean = false) {
         viewModelScope.launch {
+            val ctx = localizedContext()
             _uiState.value = _uiState.value.copy(isBusy = true, inspectedApp = null)
             runCatching {
                 val file = if (asBundle && app.hasSplits) {
@@ -152,9 +175,19 @@ class KirimApkViewModel(application: Application) : AndroidViewModel(application
                     repository.extractBaseApkToCache(app)
                 }
                 val uri = repository.getFileProviderUri(file)
-                _events.emit(UiEvent.ShareUris(listOf(uri), "Bagikan ${app.appName}", isBundle = asBundle && app.hasSplits))
+                _events.emit(
+                    UiEvent.ShareUris(
+                        listOf(uri),
+                        ctx.getString(R.string.share_title_single, app.appName),
+                        isBundle = asBundle && app.hasSplits
+                    )
+                )
             }.onFailure {
-                _events.emit(UiEvent.ShowMessage("Gagal mengekstrak ${app.appName}: ${it.message}"))
+                _events.emit(
+                    UiEvent.ShowMessage(
+                        ctx.getString(R.string.msg_extract_failed, app.appName, it.message ?: "")
+                    )
+                )
             }
             _uiState.value = _uiState.value.copy(isBusy = false)
         }
@@ -167,16 +200,24 @@ class KirimApkViewModel(application: Application) : AndroidViewModel(application
         if (targets.isEmpty()) return
 
         viewModelScope.launch {
+            val ctx = localizedContext()
             _uiState.value = _uiState.value.copy(isBusy = true)
             runCatching {
                 val uris = targets.map { app ->
                     val file = repository.extractBaseApkToCache(app)
                     repository.getFileProviderUri(file)
                 }
-                _events.emit(UiEvent.ShareUris(uris, "Bagikan ${uris.size} APK"))
+                _events.emit(
+                    UiEvent.ShareUris(
+                        uris,
+                        ctx.getString(R.string.share_title_multiple, uris.size)
+                    )
+                )
                 _uiState.value = _uiState.value.copy(selectedPackages = emptySet())
             }.onFailure {
-                _events.emit(UiEvent.ShowMessage("Gagal menyiapkan file APK: ${it.message}"))
+                _events.emit(
+                    UiEvent.ShowMessage(ctx.getString(R.string.msg_prepare_failed, it.message ?: ""))
+                )
             }
             _uiState.value = _uiState.value.copy(isBusy = false)
         }
@@ -184,6 +225,7 @@ class KirimApkViewModel(application: Application) : AndroidViewModel(application
 
     fun saveAppToDownloads(app: InstalledAppInfo, asBundle: Boolean = false) {
         viewModelScope.launch {
+            val ctx = localizedContext()
             _uiState.value = _uiState.value.copy(isBusy = true, inspectedApp = null)
             runCatching {
                 val file = if (asBundle && app.hasSplits) {
@@ -191,13 +233,16 @@ class KirimApkViewModel(application: Application) : AndroidViewModel(application
                 } else {
                     repository.extractBaseApkToCache(app)
                 }
-                // Also save inside File APK library for quick reuse
                 repository.saveAppToLibrary(app, asBundle = asBundle)
                 refreshSavedApks()
                 pendingExportFile = file
                 _events.emit(UiEvent.LaunchSaveDocument(file.name, file))
             }.onFailure {
-                _events.emit(UiEvent.ShowMessage("Gagal mengekstrak APK: ${it.message}"))
+                _events.emit(
+                    UiEvent.ShowMessage(
+                        ctx.getString(R.string.msg_extract_failed, app.appName, it.message ?: "")
+                    )
+                )
             }
             _uiState.value = _uiState.value.copy(isBusy = false)
         }
@@ -216,24 +261,30 @@ class KirimApkViewModel(application: Application) : AndroidViewModel(application
         val source = pendingExportFile ?: return
         pendingExportFile = null
         viewModelScope.launch {
+            val ctx = localizedContext()
             runCatching {
                 repository.copyFileToUri(source, targetUri)
-                _events.emit(UiEvent.ShowMessage("File ${source.name} berhasil disimpan"))
+                _events.emit(UiEvent.ShowMessage(ctx.getString(R.string.msg_file_saved, source.name)))
             }.onFailure {
-                _events.emit(UiEvent.ShowMessage("Gagal menyimpan file: ${it.message}"))
+                _events.emit(UiEvent.ShowMessage(ctx.getString(R.string.msg_save_failed, it.message ?: "")))
             }
         }
     }
 
     fun extractToLibraryOnly(app: InstalledAppInfo) {
         viewModelScope.launch {
+            val ctx = localizedContext()
             _uiState.value = _uiState.value.copy(isBusy = true, inspectedApp = null)
             runCatching {
                 val saved = repository.saveAppToLibrary(app)
                 refreshSavedApks()
-                _events.emit(UiEvent.ShowMessage("${saved.displayName} disimpan ke tab File APK"))
+                _events.emit(
+                    UiEvent.ShowMessage(ctx.getString(R.string.msg_saved_to_library, saved.displayName))
+                )
             }.onFailure {
-                _events.emit(UiEvent.ShowMessage("Gagal menyimpan ke pustaka: ${it.message}"))
+                _events.emit(
+                    UiEvent.ShowMessage(ctx.getString(R.string.msg_save_library_failed, it.message ?: ""))
+                )
             }
             _uiState.value = _uiState.value.copy(isBusy = false)
         }
@@ -241,17 +292,22 @@ class KirimApkViewModel(application: Application) : AndroidViewModel(application
 
     fun importPickedApk(uri: Uri) {
         viewModelScope.launch {
+            val ctx = localizedContext()
             _uiState.value = _uiState.value.copy(isBusy = true)
             runCatching {
                 val imported = repository.importApkFromUri(uri)
                 refreshSavedApks()
                 if (imported != null) {
-                    _events.emit(UiEvent.ShowMessage("File ${imported.displayName} siap dibagikan"))
+                    _events.emit(
+                        UiEvent.ShowMessage(ctx.getString(R.string.msg_imported_ready, imported.displayName))
+                    )
                 } else {
-                    _events.emit(UiEvent.ShowMessage("Tidak dapat membaca file APK tersebut"))
+                    _events.emit(UiEvent.ShowMessage(ctx.getString(R.string.msg_import_unreadable)))
                 }
             }.onFailure {
-                _events.emit(UiEvent.ShowMessage("Gagal mengimpor file APK: ${it.message}"))
+                _events.emit(
+                    UiEvent.ShowMessage(ctx.getString(R.string.msg_import_failed, it.message ?: ""))
+                )
             }
             _uiState.value = _uiState.value.copy(isBusy = false)
         }
@@ -261,21 +317,30 @@ class KirimApkViewModel(application: Application) : AndroidViewModel(application
         val file = File(saved.filePath)
         if (!file.exists()) return
         viewModelScope.launch {
+            val ctx = localizedContext()
             val uri = repository.getFileProviderUri(file)
-            _events.emit(UiEvent.ShareUris(listOf(uri), "Bagikan ${saved.displayName}", isBundle = saved.isBundle))
+            _events.emit(
+                UiEvent.ShareUris(
+                    listOf(uri),
+                    ctx.getString(R.string.share_title_single, saved.displayName),
+                    isBundle = saved.isBundle
+                )
+            )
         }
     }
 
     fun deleteSavedApk(saved: SavedApkFile) {
         viewModelScope.launch {
+            val ctx = localizedContext()
             repository.deleteSavedApk(saved)
             refreshSavedApks()
-            _events.emit(UiEvent.ShowMessage("${saved.fileName} dihapus"))
+            _events.emit(UiEvent.ShowMessage(ctx.getString(R.string.msg_file_deleted, saved.fileName)))
         }
     }
 
     fun startWifiShareForApp(app: InstalledAppInfo, asBundle: Boolean = false) {
         viewModelScope.launch {
+            val ctx = localizedContext()
             _uiState.value = _uiState.value.copy(isBusy = true, inspectedApp = null)
             runCatching {
                 val file = if (asBundle && app.hasSplits) {
@@ -294,7 +359,9 @@ class KirimApkViewModel(application: Application) : AndroidViewModel(application
                 wifiServer.start(listOf(item))
                 _uiState.value = _uiState.value.copy(activeTab = MainTab.WIFI)
             }.onFailure {
-                _events.emit(UiEvent.ShowMessage("Gagal memulai server Wi-Fi: ${it.message}"))
+                _events.emit(
+                    UiEvent.ShowMessage(ctx.getString(R.string.msg_wifi_start_failed, it.message ?: ""))
+                )
             }
             _uiState.value = _uiState.value.copy(isBusy = false)
         }
@@ -307,6 +374,7 @@ class KirimApkViewModel(application: Application) : AndroidViewModel(application
         if (targets.isEmpty()) return
 
         viewModelScope.launch {
+            val ctx = localizedContext()
             _uiState.value = _uiState.value.copy(isBusy = true)
             runCatching {
                 val items = targets.map { app ->
@@ -326,7 +394,9 @@ class KirimApkViewModel(application: Application) : AndroidViewModel(application
                     activeTab = MainTab.WIFI
                 )
             }.onFailure {
-                _events.emit(UiEvent.ShowMessage("Gagal memulai server Wi-Fi: ${it.message}"))
+                _events.emit(
+                    UiEvent.ShowMessage(ctx.getString(R.string.msg_wifi_start_failed, it.message ?: ""))
+                )
             }
             _uiState.value = _uiState.value.copy(isBusy = false)
         }

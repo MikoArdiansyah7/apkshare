@@ -39,8 +39,10 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalClipboardManager
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
@@ -61,6 +63,7 @@ fun WifiShareTabScreen(
     modifier: Modifier = Modifier
 ) {
     val clipboardManager = LocalClipboardManager.current
+    val context = LocalContext.current
 
     Column(
         modifier = modifier
@@ -78,7 +81,7 @@ fun WifiShareTabScreen(
                 ) {
                     Image(
                         painter = painterResource(id = R.drawable.img_wifi_share_banner_1796711089022),
-                        contentDescription = "Ilustrasi berbagi APK melalui Wi-Fi antar perangkat",
+                        contentDescription = stringResource(R.string.wifi_idle_title),
                         contentScale = ContentScale.Crop,
                         modifier = Modifier
                             .fillMaxWidth()
@@ -96,18 +99,18 @@ fun WifiShareTabScreen(
                         verticalArrangement = Arrangement.spacedBy(12.dp)
                     ) {
                         Text(
-                            text = "Kirim APK Tanpa Aplikasi Penerima",
+                            text = stringResource(R.string.wifi_idle_title),
                             style = MaterialTheme.typography.headlineSmall
                         )
                         Text(
-                            text = "Bagikan file APK ke HP teman cukup lewat browser dan QR Code di jaringan Wi-Fi atau Hotspot yang sama.",
+                            text = stringResource(R.string.wifi_idle_subtitle),
                             style = MaterialTheme.typography.bodyMedium,
                             color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
 
-                        StepRow("1", "Hubungkan kedua HP ke Wi-Fi atau Hotspot yang sama.")
-                        StepRow("2", "Pilih aplikasi dari daftar atau pilih file .APK.")
-                        StepRow("3", "Scan QR Code dari HP penerima lalu ketuk Unduh APK.")
+                        StepRow("1", stringResource(R.string.wifi_step_1))
+                        StepRow("2", stringResource(R.string.wifi_step_2))
+                        StepRow("3", stringResource(R.string.wifi_step_3))
 
                         Spacer(modifier = Modifier.height(4.dp))
 
@@ -121,11 +124,11 @@ fun WifiShareTabScreen(
                         ) {
                             Icon(
                                 imageVector = Icons.Rounded.Apps,
-                                contentDescription = "Pilih aplikasi",
+                                contentDescription = stringResource(R.string.action_choose_from_apps),
                                 modifier = Modifier.size(20.dp)
                             )
                             Spacer(modifier = Modifier.width(8.dp))
-                            Text("Pilih dari Daftar Aplikasi")
+                            Text(stringResource(R.string.action_choose_from_apps))
                         }
 
                         OutlinedButton(
@@ -138,11 +141,11 @@ fun WifiShareTabScreen(
                         ) {
                             Icon(
                                 imageVector = Icons.Rounded.FolderOpen,
-                                contentDescription = "Pilih file APK",
+                                contentDescription = stringResource(R.string.action_choose_local_apk),
                                 modifier = Modifier.size(20.dp)
                             )
                             Spacer(modifier = Modifier.width(8.dp))
-                            Text("Pilih File .APK Lokal")
+                            Text(stringResource(R.string.action_choose_local_apk))
                         }
                     }
                 }
@@ -171,19 +174,23 @@ fun WifiShareTabScreen(
                         ) {
                             Icon(
                                 imageVector = Icons.Rounded.WifiTethering,
-                                contentDescription = "Server aktif",
+                                contentDescription = stringResource(R.string.wifi_active_title),
                                 tint = MaterialTheme.colorScheme.onPrimary
                             )
                         }
                         Spacer(modifier = Modifier.width(12.dp))
                         Column(modifier = Modifier.weight(1f)) {
                             Text(
-                                text = "Server Wi-Fi Aktif",
+                                text = stringResource(R.string.wifi_active_title),
                                 style = MaterialTheme.typography.titleLarge,
                                 color = MaterialTheme.colorScheme.onPrimaryContainer
                             )
                             Text(
-                                text = "${wifiState.items.size} file siap • ${wifiState.downloadCount}x diunduh",
+                                text = stringResource(
+                                    R.string.wifi_active_stats,
+                                    wifiState.items.size,
+                                    wifiState.downloadCount
+                                ),
                                 style = MaterialTheme.typography.bodySmall,
                                 color = MaterialTheme.colorScheme.onPrimaryContainer.copy(alpha = 0.85f)
                             )
@@ -204,7 +211,7 @@ fun WifiShareTabScreen(
                         verticalArrangement = Arrangement.spacedBy(14.dp)
                     ) {
                         Text(
-                            text = "Scan QR di HP Penerima",
+                            text = stringResource(R.string.wifi_scan_qr_title),
                             style = MaterialTheme.typography.titleLarge
                         )
 
@@ -217,7 +224,7 @@ fun WifiShareTabScreen(
                             ) {
                                 Image(
                                     bitmap = qrBitmap,
-                                    contentDescription = "QR Code alamat unduhan ${wifiState.url}",
+                                    contentDescription = wifiState.url,
                                     modifier = Modifier
                                         .fillMaxSize()
                                         .padding(12.dp)
@@ -226,7 +233,7 @@ fun WifiShareTabScreen(
                         }
 
                         Text(
-                            text = "Atau buka tautan ini di browser:",
+                            text = stringResource(R.string.wifi_or_open_link),
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
@@ -252,7 +259,7 @@ fun WifiShareTabScreen(
                             OutlinedButton(
                                 onClick = {
                                     clipboardManager.setText(AnnotatedString(wifiState.url))
-                                    onCopyUrlSuccess("Tautan disalin: ${wifiState.url}")
+                                    onCopyUrlSuccess(context.getString(R.string.msg_link_copied, wifiState.url))
                                 },
                                 shape = RoundedCornerShape(14.dp),
                                 modifier = Modifier
@@ -262,11 +269,11 @@ fun WifiShareTabScreen(
                             ) {
                                 Icon(
                                     imageVector = Icons.Rounded.ContentCopy,
-                                    contentDescription = "Salin tautan",
+                                    contentDescription = stringResource(R.string.action_copy_link),
                                     modifier = Modifier.size(18.dp)
                                 )
                                 Spacer(modifier = Modifier.width(6.dp))
-                                Text("Salin Link")
+                                Text(stringResource(R.string.action_copy_link))
                             }
 
                             Button(
@@ -283,11 +290,11 @@ fun WifiShareTabScreen(
                             ) {
                                 Icon(
                                     imageVector = Icons.Rounded.StopCircle,
-                                    contentDescription = "Hentikan server",
+                                    contentDescription = stringResource(R.string.action_stop_server),
                                     modifier = Modifier.size(18.dp)
                                 )
                                 Spacer(modifier = Modifier.width(6.dp))
-                                Text("Hentikan")
+                                Text(stringResource(R.string.action_stop_server))
                             }
                         }
                     }
@@ -303,7 +310,7 @@ fun WifiShareTabScreen(
                         verticalArrangement = Arrangement.spacedBy(8.dp)
                     ) {
                         Text(
-                            text = "Daftar APK Dibagikan",
+                            text = stringResource(R.string.wifi_shared_list_title),
                             style = MaterialTheme.typography.titleMedium
                         )
                         wifiState.items.forEach { item ->
@@ -347,7 +354,7 @@ fun WifiShareTabScreen(
                         verticalArrangement = Arrangement.spacedBy(8.dp)
                     ) {
                         Text(
-                            text = "Gagal Membuka Server Wi-Fi",
+                            text = stringResource(R.string.wifi_error_title),
                             style = MaterialTheme.typography.titleMedium,
                             color = MaterialTheme.colorScheme.onErrorContainer
                         )
@@ -357,7 +364,7 @@ fun WifiShareTabScreen(
                             color = MaterialTheme.colorScheme.onErrorContainer
                         )
                         Button(onClick = onStopServer) {
-                            Text("Reset")
+                            Text(stringResource(R.string.action_reset))
                         }
                     }
                 }
