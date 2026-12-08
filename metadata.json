@@ -1,0 +1,6 @@
+{
+  "name": "KirimAPK",
+  "description": "Ekstrak dan bagikan file APK aplikasi terpasang maupun file APK lokal dengan cepat melalui Share Sheet atau Wi-Fi Hotspot.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

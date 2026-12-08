@@ -1,11 +1,97 @@
-<div align="center">
+# KirimAPK
 
-<img width="1200" height="475" alt="GHBanner" src="https://github.com/user-attachments/assets/0aa67016-6eaf-458a-adb2-6e31a0763ed6" />
+Aplikasi Android untuk mengekstrak dan membagikan file `.apk` dari aplikasi terpasang maupun file `.apk` lokal dengan cepat, ringan, dan bebas iklan — dirancang dengan antarmuka **Liquid Glass** transparan di atas latar belakang penuh tanpa efek blur.
 
-  <h1>Built with AI Studio</h2>
+- **Package ID:** `com.googlestudio.khimdev`
+- **Minimum SDK:** Android 7.0 (API 24)
+- **Target SDK:** Android 16 (API 36)
+- **Developer:** Khimdev
 
-  <p>The fastest path from prompt to production with Gemini.</p>
+---
 
-  <a href="https://aistudio.google.com/apps">Start building</a>
+## Fitur Utama
 
-</div>
+1. **Ekstrak & Bagikan Aplikasi Terpasang**
+   - Memindai aplikasi pengguna maupun aplikasi sistem yang terpasang di perangkat.
+   - Pencarian instan berdasarkan nama aplikasi atau nama paket (`packageName`).
+   - Filter (**Pengguna**, **Semua**, **Sistem**) dan pengurutan (**Nama**, **Ukuran**, **Terbaru Diperbarui**).
+   - Mode **Pilih Banyak** (*multi-select* dengan tekan tahan) untuk mengirim beberapa APK sekaligus.
+   - Dukungan **Split APK** (`.apks` bundle atau berbagi `base.apk`).
+
+2. **Pustaka File APK & Impor Lokal**
+   - Mengimpor file `.apk` yang sudah ada di penyimpanan perangkat melalui *Storage Access Framework* (tanpa meminta izin penyimpanan luas).
+   - Mengekspor APK hasil ekstraksi langsung ke folder Unduhan atau penyimpanan pilihan pengguna.
+
+3. **Kirim Cepat via Wi-Fi / Hotspot (Tanpa Aplikasi Penerima)**
+   - Menjalankan server HTTP lokal langsung dari perangkat pada jaringan Wi-Fi atau Hotspot yang sama.
+   - Menghasilkan **QR Code** otomatis dan tautan lokal untuk diunduh langsung melalui browser di perangkat penerima.
+   - Penghitung unduhan *real-time* selama server aktif.
+
+4. **Halaman Info & Dukungan**
+   - Menampilkan profil aplikasi dan developer (**Khimdev**).
+   - Pintasan langsung untuk mengirim laporan bug melalui email (`mikonvidia@gmail.com`) dan mengunjungi profil GitHub.
+
+---
+
+## Teknologi yang Digunakan
+
+- **Bahasa:** Kotlin
+- **UI Framework:** Jetpack Compose + Material Design 3
+- **Arsitektur:** MVVM (`AndroidViewModel`, `StateFlow`, `SharedFlow`, Kotlin Coroutines)
+- **Transfer Lokal:** `java.net.ServerSocket` (HTTP/1.1 lokal) + `FileProvider`
+- **QR Code:** ZXing Core (`com.google.zxing:core`)
+- **Tipografi:** Space Grotesk, Plus Jakarta Sans, JetBrains Mono (dibundel lokal di `res/font/`)
+
+---
+
+## Struktur Proyek
+
+```text
+app/src/main/java/com/example/
+├── MainActivity.kt                  # Entry point, navigasi adaptif, Intent Share Sheet & SAF
+├── data/
+│   └── ApkRepository.kt             # Pembaca PackageManager, ekstraksi .apk/.apks, FileProvider
+├── model/
+│   └── ApkModels.kt                 # Model data aplikasi, file tersimpan, dan status server Wi-Fi
+├── transfer/
+│   └── WifiShareServer.kt           # Server HTTP lokal untuk berbagi APK via browser & QR Code
+└── ui/
+    ├── KirimApkViewModel.kt         # State management dan event satu arah
+    ├── components/
+    │   ├── AppDetailBottomSheet.kt  # Lembar aksi detail aplikasi
+    │   ├── AppIconImage.kt          # Loader ikon aplikasi asinkron
+    │   └── LiquidGlass.kt           # Komponen panel Liquid Glass & latar belakang tajam
+    ├── screens/
+    │   ├── AppsTabScreen.kt         # Daftar aplikasi terpasang & multi-select
+    │   ├── SavedFilesTabScreen.kt   # Pustaka file APK & impor lokal
+    │   ├── WifiShareTabScreen.kt    # Portal Wi-Fi + QR Code
+    │   └── InfoTabScreen.kt         # Halaman Info Khimdev, email bug, & GitHub
+    ├── theme/
+    │   ├── Color.kt
+    │   ├── Theme.kt
+    │   └── Type.kt
+    └── util/
+        └── Formatters.kt            # Format ukuran file, tanggal, dan generator QR Bitmap
+```
+
+---
+
+## Cara Build dari Source
+
+1. Clone repositori ini:
+   ```bash
+   git clone https://github.com/MikoArdiansyah7/KirimAPK.git
+   ```
+2. Buka folder proyek di **Android Studio** (atau gunakan Gradle CLI):
+   ```bash
+   ./gradlew assembleDebug
+   ```
+3. File APK debug akan tersedia di `app/build/outputs/apk/debug/`.
+
+---
+
+## Kontak & Laporan Bug
+
+- **Developer:** Khimdev
+- **Email Report Bug:** [mikonvidia@gmail.com](mailto:mikonvidia@gmail.com)
+- **GitHub:** [https://github.com/MikoArdiansyah7/](https://github.com/MikoArdiansyah7/)

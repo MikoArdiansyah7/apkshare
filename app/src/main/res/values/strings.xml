@@ -1,0 +1,27 @@
+<resources>
+    <string name="app_name">KirimAPK</string>
+    <string name="tab_apps">Aplikasi</string>
+    <string name="tab_files">File APK</string>
+    <string name="tab_wifi">Kirim Wi-Fi</string>
+    <string name="search_apps_hint">Cari aplikasi atau nama paket…</string>
+    <string name="filter_user_apps">Aplikasi Pengguna</string>
+    <string name="filter_all_apps">Semua</string>
+    <string name="filter_system_apps">Sistem</string>
+    <string name="sort_name">Nama</string>
+    <string name="sort_size">Ukuran</string>
+    <string name="sort_updated">Terbaru</string>
+    <string name="action_share_apk">Bagikan APK</string>
+    <string name="action_save_apk">Simpan APK</string>
+    <string name="action_wifi_share">Kirim via Wi-Fi</string>
+    <string name="action_pick_apk">Pilih File .APK</string>
+    <string name="action_stop_server">Hentikan Server</string>
+    <string name="action_copy_link">Salin Tautan</string>
+    <string name="action_refresh">Muat Ulang</string>
+    <string name="msg_no_apps">Tidak ada aplikasi yang cocok</string>
+    <string name="msg_no_saved_apks">Belum ada file APK diekstrak</string>
+    <string name="msg_wifi_idle">Pilih aplikasi atau file APK untuk mulai berbagi lewat Wi-Fi tanpa aplikasi penerima.</string>
+    <string name="tab_info">Info</string>
+    <string name="dev_name">Khimdev</string>
+    <string name="dev_email">mikonvidia@gmail.com</string>
+    <string name="dev_github">https://github.com/MikoArdiansyah7/</string>
+</resources>
